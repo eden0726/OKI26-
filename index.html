@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>OKI '26｜Island Christmas Escape 沖繩共享旅遊助手</title>
+
+  <!-- =========================================================================
+       🔧 【重要】請替換為您自己的 Firebase 專案設定 (firebaseConfig)
+       -------------------------------------------------------------------------
+       取得方式：
+       1. 前往 Firebase Console (https://console.firebase.google.com/)
+       2. 進入專案設定 (Project Settings) → 您的應用程式 (Web App)
+       3. 複製 firebaseConfig 物件並覆蓋下方內容
+       4. 請確認已在 Firebase Console 啟用：
+          - Authentication → Sign-in method → Google 登入
+          - Firestore Database → 建立資料庫，並設定同行者白名單安全規則
+       ========================================================================= -->
+  <script>
+    window.firebaseConfig = {
+      apiKey: "AIzaSyBorcp8GZwhQ0P53sk4WSQCpkpCMkaC7rY",
+      authDomain: "oki-26.firebaseapp.com",
+      projectId: "oki-26",
+      storageBucket: "oki-26.firebasestorage.app",
+      messagingSenderId: "359352279640",
+      appId: "1:359352279640:web:bd4ead0e039a378bebe02d"
+    };
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              200: '#99F6E4',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            },
+            coral: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              500: '#F43F5E',
+              600: '#E11D48',
+            },
+            sand: {
+              50: '#FAF9F6',
+              100: '#F3F1EC',
+            },
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            'nav': '0 -4px 24px -4px rgba(15, 23, 42, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #EEF2F6;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+    }
+    .main-bottom-space {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-ocean-100 selection:text-ocean-900">
+
+  <!-- ==================== 1. 載入中畫面 (Splash) ==================== -->
+  <div id="screen-loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-ocean-800 via-ocean-700 to-cyan-800 text-white">
+    <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center mb-4 border border-white/25 shadow-lg">
+      <span class="text-3xl">🏝️</span>
+    </div>
+    <h1 class="text-xl font-extrabold tracking-tight">OKI '26</h1>
+    <p class="text-xs text-ocean-100 mt-1 tracking-widest uppercase">Island Christmas Escape</p>
+    <div class="mt-6 flex items-center gap-2 text-xs text-ocean-100">
+      <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+      </svg>
+      <span id="loading-status-text">正在驗證登入狀態...</span>
+    </div>
+    <p id="loading-fallback-hint" class="hidden mt-4 max-w-xs text-center text-xs text-amber-200 bg-black/25 px-4 py-2.5 rounded-2xl leading-relaxed"></p>
+  </div>
+  <script>
+    setTimeout(function () {
+      if (!window.__OKI_APP_BOOTED__) {
+        var hint = document.getElementById("loading-fallback-hint");
+        var status = document.getElementById("loading-status-text");
+        if (status) status.textContent = "載入逾時或被瀏覽器阻擋";
+        if (hint) {
+          hint.classList.remove("hidden");
+          if (window.location.protocol === "file:") {
+            hint.textContent = "偵測到您直接雙擊開啟本機檔案 (file://)，瀏覽器會阻擋 Firebase 模組載入。請透過本機伺服器 (http://localhost) 或部署至 GitHub Pages / Firebase Hosting 開啟。";
+          } else {
+            hint.textContent = "Firebase 模組無法啟動，請按 F12 開啟瀏覽器 Console 檢查錯誤訊息或網路連線。";
+          }
+        }
+      }
+    }, 5000);
+  </script>
+
+  <!-- ==================== 2. 未登入畫面 (Login Gate) ==================== -->
+  <div id="screen-login" class="hidden min-h-screen flex items-center justify-center p-5 bg-gradient-to-b from-ocean-900 via-ocean-800 to-slate-900">
+    <div class="w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-3xl p-7 shadow-2xl border border-white/40 animate-fade-in">
+      <div class="flex items-center justify-between mb-6">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-ocean-50 text-ocean-700 border border-ocean-100">
+          🎄 OKINAWA 2026
+        </span>
+        <span class="text-xs font-semibold text-slate-400">12/15 – 12/23</span>
+      </div>
+
+      <div class="text-center mb-7">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-ocean-500 to-cyan-600 flex items-center justify-center text-4xl shadow-lg shadow-ocean-600/25 mb-4">
+          🌺
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">OKI '26</h1>
+        <p class="text-sm font-semibold text-ocean-700 mt-0.5">Island Christmas Escape</p>
+        <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+          沖繩九天八夜即時協作行程與記帳本<br />請使用受邀的 Google 帳號登入以存取資料
+        </p>
+      </div>
+
+      <!-- Firebase 尚未設定提示 (若仍為預設範例值會顯示) -->
+      <div id="config-warning" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+        <p class="font-bold mb-1">⚠️ 尚未替換 Firebase 設定</p>
+        <p>請打開 <code class="bg-amber-100 px-1 rounded">index.html</code>，將最上方的 <code class="bg-amber-100 px-1 rounded">firebaseConfig</code> 替換為您的 Firebase 專案設定後再登入。</p>
+      </div>
+
+      <button id="btn-google-login" type="button" class="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-slate-900/20 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.48-3.48C18.14 1.44 15.36.3 12 .3 7.31.3 3.26 2.98 1.29 6.91l4.05 3.14C6.3 7.12 8.92 5.04 12 5.04z"/>
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.92c2.2-2.03 3.66-5.02 3.66-8.74z"/>
+          <path fill="#FBBC05" d="M5.34 14.05A7.01 7.01 0 014.97 12c0-.72.13-1.42.37-2.05L1.29 6.81A11.96 11.96 0 000 12c0 1.94.46 3.77 1.29 5.39l4.05-3.34z"/>
+          <path fill="#34A853" d="M12 23.7c3.24 0 5.95-1.08 7.93-2.91l-3.76-2.92c-1.08.72-2.45 1.16-4.17 1.16-3.08 0-5.7-2.08-6.66-4.98l-4.05 3.34C3.26 21.02 7.31 23.7 12 23.7z"/>
+        </svg>
+        <span>使用 Google 帳號登入</span>
+      </button>
+
+      <p id="login-error-msg" class="hidden mt-3 text-center text-xs text-rose-600 font-medium"></p>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+        <svg class="w-3.5 h-3.5 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span>僅限授權旅伴瀏覽與編輯</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 無權限畫面 (Permission Denied) ==================== -->
+  <div id="screen-denied" class="hidden min-h-screen flex items-center justify-center p-5 bg-slate-100">
+    <div class="w-full max-w-sm bg-white rounded-3xl p-7 shadow-xl border border-slate-200/80 text-center animate-fade-in">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 border border-rose-100">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+        </svg>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900">存取權限不足</h2>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed font-medium">
+        您不在同行者名單中，請聯繫主辦人開通權限。
+      </p>
+
+      <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">目前登入帳號</span>
+          <span id="denied-email" class="font-semibold text-slate-700 truncate max-w-[190px]"></span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-400 shrink-0">UID</span>
+          <button id="btn-copy-uid" type="button" class="font-mono text-[11px] text-ocean-700 bg-ocean-50 px-2 py-0.5 rounded-md truncate hover:bg-ocean-100 transition" title="點擊複製 UID"></button>
+        </div>
+      </div>
+
+      <button id="btn-denied-logout" type="button" class="mt-6 w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-semibold text-sm transition shadow-md shadow-rose-600/20">
+        登出帳號
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 4. 主應用程式 (Authenticated Shell) ==================== -->
+  <div id="screen-app" class="hidden min-h-screen max-w-md mx-auto bg-sand-50 shadow-2xl relative flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/88 backdrop-blur-lg border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="relative shrink-0">
+          <img id="user-avatar" src="" alt="avatar" class="w-9 h-9 rounded-full object-cover ring-2 ring-ocean-100 bg-ocean-600 hidden" />
+          <div id="user-avatar-fallback" class="w-9 h-9 rounded-full bg-gradient-to-br from-ocean-500 to-cyan-600 text-white font-bold text-sm flex items-center justify-center ring-2 ring-ocean-100">
+            ?
+          </div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white" title="雲端即時同步中"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="user-name" class="text-sm font-bold text-slate-900 truncate">旅伴</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-ocean-50 text-ocean-700">OKI '26</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate flex items-center gap-1">
+            <span>即時同步連線中</span>
+          </p>
+        </div>
+      </div>
+
+      <button id="btn-logout" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        <span>登出</span>
+      </button>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 main-bottom-space px-4 pt-4">
+
+      <!-- ==================== TAB 1: 總覽與即時天氣 (Dashboard) ==================== -->
+      <section id="tab-dashboard" class="tab-panel space-y-4 animate-fade-in">
+
+        <!-- Hero Card -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-800 via-ocean-700 to-cyan-700 text-white p-5 shadow-lg shadow-ocean-900/15">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-6 -bottom-10 w-32 h-32 rounded-full bg-coral-500/20 blur-2xl pointer-events-none"></div>
+
+          <div class="relative flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 backdrop-blur-sm border border-white/20">
+                🎄 Island Christmas Escape
+              </span>
+              <h1 class="text-2xl font-extrabold tracking-tight mt-2">OKI '26 沖繩之旅</h1>
+              <p class="text-xs text-ocean-100 mt-1 font-medium">2026/12/15 (二) － 12/23 (三)｜9 天 8 夜</p>
+            </div>
+            <div class="shrink-0 bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 text-center min-w-[78px]">
+              <div id="countdown-label" class="text-[10px] text-ocean-100 font-semibold">倒數出發</div>
+              <div id="countdown-value" class="text-2xl font-extrabold leading-tight mt-0.5">--</div>
+              <div id="countdown-unit" class="text-[10px] text-ocean-100">天</div>
+            </div>
+          </div>
+
+          <div class="relative mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-ocean-50">
+            <span class="flex items-center gap-1.5">✈️ 樂桃 MM930 / 虎航 IT231</span>
+            <span class="flex items-center gap-1.5">🚗 12/18–22 自駕</span>
+          </div>
+        </div>
+
+        <!-- 即時天氣卡片 (Open-Meteo API) -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🌤️</span>
+              <h2 class="text-sm font-extrabold text-slate-900">沖繩即時天氣</h2>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-city="naha" class="weather-city-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-ocean-600 text-white transition">那霸</button>
+              <button type="button" data-city="chatan" class="weather-city-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 transition">北谷</button>
+              <button type="button" data-city="nago" class="weather-city-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 transition">名護</button>
+              <button id="btn-refresh-weather" type="button" class="ml-1 p-1.5 rounded-full text-slate-400 hover:text-ocean-600 hover:bg-ocean-50 transition" title="重新整理天氣">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="weather-content" class="flex items-center justify-between gap-3 bg-gradient-to-r from-sky-50 to-ocean-50/60 rounded-2xl p-3.5 border border-sky-100/70">
+            <div class="flex items-center gap-3">
+              <div id="weather-icon" class="text-4xl leading-none">⏳</div>
+              <div>
+                <div class="flex items-baseline gap-1.5">
+                  <span id="weather-temp" class="text-3xl font-extrabold text-slate-900">--°</span>
+                  <span id="weather-desc" class="text-xs font-bold text-ocean-700">載入中...</span>
+                </div>
+                <p id="weather-updated" class="text-[11px] text-slate-500 mt-0.5">Open-Meteo 即時氣象</p>
+              </div>
+            </div>
+            <div class="text-right space-y-1 text-xs">
+              <div class="font-bold text-slate-700">
+                <span class="text-rose-500">↑<span id="weather-max">--</span>°</span>
+                <span class="text-slate-300 mx-1">/</span>
+                <span class="text-sky-600">↓<span id="weather-min">--</span>°</span>
+              </div>
+              <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/80 text-sky-700 font-semibold text-[11px] border border-sky-100">
+                💧 降雨 <span id="weather-rain">--</span>%
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 簡易匯率換算器 -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-base">💴</span>
+              <h2 class="text-sm font-extrabold text-slate-900">日圓匯率換算</h2>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span>1 JPY =</span>
+              <input id="rate-input" type="number" step="0.001" min="0.01" value="0.21" class="w-16 px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-center font-bold text-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+              <span>TWD</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+              <label for="calc-jpy" class="block text-[11px] font-bold text-slate-500 mb-1">🇯🇵 日圓 (JPY)</label>
+              <input id="calc-jpy" type="number" inputmode="decimal" placeholder="輸入日圓" value="1000" class="w-full bg-transparent text-xl font-extrabold text-slate-900 focus:outline-none" />
+            </div>
+            <div class="rounded-2xl bg-ocean-50/70 border border-ocean-200/70 p-3">
+              <label for="calc-twd" class="block text-[11px] font-bold text-ocean-700 mb-1">🇹🇼 台幣 (TWD)</label>
+              <input id="calc-twd" type="number" inputmode="decimal" placeholder="換算台幣" value="210" class="w-full bg-transparent text-xl font-extrabold text-ocean-800 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 mt-2.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-jpy="500" class="quick-jpy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-semibold text-slate-600 transition">¥500</button>
+            <button type="button" data-jpy="1000" class="quick-jpy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-semibold text-slate-600 transition">¥1,000</button>
+            <button type="button" data-jpy="3000" class="quick-jpy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-semibold text-slate-600 transition">¥3,000</button>
+            <button type="button" data-jpy="5000" class="quick-jpy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-semibold text-slate-600 transition">¥5,000</button>
+            <button type="button" data-jpy="10000" class="quick-jpy-btn shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-ocean-100 text-xs font-semibold text-slate-600 transition">¥10,000</button>
+          </div>
+        </div>
+
+        <!-- 航班資訊卡 -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-base">✈️</span>
+              <h2 class="text-sm font-extrabold text-slate-900">航班資訊</h2>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">機票 TWD 14,512</span>
+          </div>
+
+          <!-- 去程 -->
+          <div class="rounded-2xl bg-gradient-to-r from-fuchsia-50/70 to-purple-50/60 border border-fuchsia-100 p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-extrabold text-fuchsia-700">去程｜12/15 (二)</span>
+              <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-fuchsia-100">樂桃航空 MM930</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xl font-extrabold text-slate-900">18:20</div>
+                <div class="text-[11px] text-slate-500">台灣桃園 TPE</div>
+              </div>
+              <div class="flex-1 px-3 flex flex-col items-center">
+                <div class="text-[10px] font-semibold text-fuchsia-600">直飛沖繩</div>
+                <div class="w-full h-px bg-fuchsia-200 my-1 relative">
+                  <span class="absolute left-1/2 -top-2 -translate-x-1/2 text-xs">✈️</span>
+                </div>
+                <div class="text-[10px] text-slate-400">最晚 16:00 抵機場</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xl font-extrabold text-slate-900">20:50</div>
+                <div class="text-[11px] text-slate-500">那霸機場 OKA</div>
+              </div>
+            </div>
+            <p class="mt-2 pt-2 border-t border-fuchsia-100 text-[11px] text-slate-600">
+              🚝 入境後搭乘單軌（ゆいレール）至 <strong>県庁前駅</strong>
+            </p>
+          </div>
+
+          <!-- 回程 -->
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50/80 to-orange-50/50 border border-amber-100 p-3.5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="font-extrabold text-amber-800">回程｜12/23 (三)</span>
+              <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-amber-100">台灣虎航 IT231</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xl font-extrabold text-slate-900">09:45</div>
+                <div class="text-[11px] text-slate-500">那霸機場 OKA</div>
+              </div>
+              <div class="flex-1 px-3 flex flex-col items-center">
+                <div class="text-[10px] font-semibold text-amber-700">返程回台</div>
+                <div class="w-full h-px bg-amber-200 my-1 relative">
+                  <span class="absolute left-1/2 -top-2 -translate-x-1/2 text-xs">✈️</span>
+                </div>
+                <div class="text-[10px] text-slate-400">最晚 07:00 抵機場</div>
+              </div>
+              <div class="text-right">
+                <div class="text-xl font-extrabold text-slate-900">10:20</div>
+                <div class="text-[11px] text-slate-500">台灣桃園 TPE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 租車與票券整備卡 -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🚗</span>
+              <h2 class="text-sm font-extrabold text-slate-900">租車與票券整備</h2>
+            </div>
+            <span class="text-[11px] font-bold text-ocean-700 bg-ocean-50 px-2 py-0.5 rounded-full">12/18 – 12/22</span>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">TrustGo 租車（TWD 3,354）</h3>
+                <p class="text-xs text-slate-600 mt-0.5">取車：12/18 09:00 ｜ 還車：12/22 19:00</p>
+                <p class="text-[11px] text-slate-500 mt-1">📍 〒901-0224 沖縄県豊見城市与根177-1 (177-1 Yone, Tomigusuku)</p>
+                <p class="text-[11px] text-ocean-700 font-medium mt-0.5">✨ 提供機場接送・12/18 行李可先寄旅館，取車後返旅館領取</p>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="openDriverModal('TrustGo レンタカー (租車點)', '〒901-0224 沖縄県豊見城市与根177-1', '177-1 Yone, Tomigusuku, Okinawa', '12/18 09:00 取車 / 12/22 19:00 還車')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold active:scale-[0.98] transition">
+                🚕 放大地址給司機看
+              </button>
+              <a href="https://www.google.com/maps/search/?api=1&query=177-1+Yone,+Tomigusuku,+Okinawa" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition">
+                🗺️ 地圖
+              </a>
+            </div>
+          </div>
+
+          <!-- 已訂購項目列表 -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-ocean-50/50 border border-ocean-100">
+              <div class="font-bold text-slate-800">📶 eSIM 30G/10天×2</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">TWD 770</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-ocean-50/50 border border-ocean-100">
+              <div class="font-bold text-slate-800">🎟️ FunPass ×2</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">美麗海+任選4｜TWD 2,536</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-coral-50/60 border border-coral-100">
+              <div class="font-bold text-slate-800">💃 Churasun 6 ×2</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">含小費券10張｜JPY 15,040</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-100">
+              <div class="font-bold text-slate-800">🦈 其他預約項目</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">鯨鯊潛水・輕軌一日券・保險</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 飯店資訊卡 (含全螢幕給司機看) -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🏨</span>
+              <h2 class="text-sm font-extrabold text-slate-900">住宿飯店清單（4 間）</h2>
+            </div>
+            <span class="text-[11px] text-slate-400">點按鈕放大地址</span>
+          </div>
+          <div id="hotels-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 緊急聯絡電話 -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🆘</span>
+            <h2 class="text-sm font-extrabold text-slate-900">緊急聯絡電話（日本／沖繩）</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="tel:110" class="flex items-center justify-between p-3 rounded-2xl bg-rose-50 border border-rose-100 active:scale-[0.98] transition">
+              <div>
+                <div class="text-xs font-extrabold text-rose-800">日本報警</div>
+                <div class="text-[11px] text-rose-600">警察局</div>
+              </div>
+              <span class="text-lg font-extrabold text-rose-700">110</span>
+            </a>
+            <a href="tel:119" class="flex items-center justify-between p-3 rounded-2xl bg-rose-50 border border-rose-100 active:scale-[0.98] transition">
+              <div>
+                <div class="text-xs font-extrabold text-rose-800">救護／火警</div>
+                <div class="text-[11px] text-rose-600">緊急醫療</div>
+              </div>
+              <span class="text-lg font-extrabold text-rose-700">119</span>
+            </a>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <a href="tel:+81988627008" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100 transition">
+              <span class="font-semibold text-slate-700">🇹🇼 台北駐日代表處那霸分處</span>
+              <span class="font-mono font-bold text-ocean-700">+81-98-862-7008</span>
+            </a>
+            <a href="tel:+818080560122" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100 transition">
+              <span class="font-semibold text-slate-700">🚨 那霸分處急難救助專線</span>
+              <span class="font-mono font-bold text-rose-600">+81-80-8056-0122</span>
+            </a>
+            <a href="tel:+815038162787" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100 transition">
+              <span class="font-semibold text-slate-700">🗣️ 日本觀光廳 24H 中文熱線</span>
+              <span class="font-mono font-bold text-ocean-700">050-3816-2787</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 每日行程與即時編輯 (Itinerary) ==================== -->
+      <section id="tab-itinerary" class="tab-panel hidden space-y-3.5 animate-fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">每日行程</h2>
+            <p class="text-xs text-slate-500">雲端即時同步・所有旅伴可共同編輯</p>
+          </div>
+          <button id="btn-add-itinerary" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-ocean-600/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>新增行程</span>
+          </button>
+        </div>
+
+        <!-- Day 1 ~ Day 9 橫向切換標籤 -->
+        <div id="day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
+
+        <!-- 當日副標 -->
+        <div id="day-header-banner" class="bg-white rounded-2xl px-4 py-3 border border-slate-100 shadow-soft flex items-center justify-between">
+          <div>
+            <div id="day-banner-title" class="text-sm font-extrabold text-slate-900">DAY 1｜12/15（二）</div>
+            <div id="day-banner-subtitle" class="text-xs text-ocean-700 font-medium mt-0.5">抵達沖繩・那霸</div>
+          </div>
+          <span id="day-item-count" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-ocean-50 text-ocean-700">0 項</span>
+        </div>
+
+        <!-- 資料庫為空時：一鍵匯入預設行程 -->
+        <div id="itinerary-empty-import" class="hidden bg-gradient-to-br from-ocean-50 to-cyan-50 rounded-3xl p-6 border-2 border-dashed border-ocean-300 text-center space-y-3">
+          <div class="text-4xl">🗓️</div>
+          <h3 class="text-base font-extrabold text-slate-900">行程資料庫目前是空的</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            一鍵將您的「OKI '26 沖繩九天八夜」完整行程草稿寫入雲端，所有旅伴的畫面會立刻同步顯示！
+          </p>
+          <button id="btn-seed-itinerary" type="button" class="w-full py-3 px-4 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-ocean-600/25 transition">
+            ✨ 一鍵匯入預設九日行程
+          </button>
+        </div>
+
+        <!-- 行程卡片列表 -->
+        <div id="itinerary-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 3: 公用錢包 (Shared Wallet) ==================== -->
+      <section id="tab-shared-wallet" class="tab-panel hidden space-y-4 animate-fade-in">
+        <!-- 公費儀表板 -->
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-ocean-900 text-white p-5 shadow-lg">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-ocean-200 flex items-center gap-1.5">
+              <span>🤝</span> 共享公用錢包（全員同步）
+            </span>
+            <button id="btn-add-shared" type="button" class="px-3 py-1.5 rounded-xl bg-ocean-500 hover:bg-ocean-400 active:scale-95 text-white text-xs font-bold shadow transition">
+              + 新增公費
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div class="text-xs text-slate-300">目前剩餘公費</div>
+            <div id="shared-balance-jpy" class="text-3xl font-extrabold tracking-tight mt-0.5">¥0</div>
+            <div id="shared-balance-twd" class="text-xs text-ocean-200 font-semibold mt-0.5">≈ NT$ 0</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-white/10">
+            <div class="rounded-2xl bg-white/10 p-3">
+              <div class="text-[11px] text-emerald-300 font-semibold">公費總入金</div>
+              <div id="shared-income-jpy" class="text-base font-extrabold mt-0.5">¥0</div>
+              <div id="shared-income-twd" class="text-[11px] text-slate-300">≈ NT$ 0</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-3">
+              <div class="text-[11px] text-rose-300 font-semibold">公費總支出</div>
+              <div id="shared-expense-jpy" class="text-base font-extrabold mt-0.5">¥0</div>
+              <div id="shared-expense-twd" class="text-[11px] text-slate-300">≈ NT$ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 篩選 -->
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">公費明細</h3>
+          <div class="flex gap-1.5">
+            <button type="button" data-shared-filter="all" class="shared-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900 text-white">全部</button>
+            <button type="button" data-shared-filter="expense" class="shared-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">支出</button>
+            <button type="button" data-shared-filter="income" class="shared-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">入金</button>
+          </div>
+        </div>
+
+        <!-- 公費紀錄列表 -->
+        <div id="shared-wallet-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: 私人錢包 (Private Wallet) ==================== -->
+      <section id="tab-private-wallet" class="tab-panel hidden space-y-4 animate-fade-in">
+        <!-- 個人總花費卡片 -->
+        <div class="rounded-3xl bg-gradient-to-br from-rose-600 via-pink-600 to-amber-600 text-white p-5 shadow-lg shadow-rose-600/15">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-full">
+              🔒 僅限本人可見・雲端專屬
+            </span>
+            <button id="btn-add-private" type="button" class="px-3 py-1.5 rounded-xl bg-white text-rose-600 hover:bg-rose-50 active:scale-95 text-xs font-extrabold shadow transition">
+              + 快速記帳
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <div class="text-xs text-rose-100">個人累積總花費</div>
+            <div id="private-total-jpy" class="text-3xl font-extrabold tracking-tight mt-0.5">¥0</div>
+            <div id="private-total-twd" class="text-xs text-rose-100 font-semibold mt-0.5">≈ NT$ 0</div>
+          </div>
+
+          <!-- 分類小計 -->
+          <div id="private-category-summary" class="mt-4 pt-3.5 border-t border-white/15 flex gap-2 overflow-x-auto no-scrollbar text-[11px]"></div>
+        </div>
+
+        <!-- 分類篩選 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-private-filter="all" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white">全部</button>
+          <button type="button" data-private-filter="伴手禮" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">🎁 伴手禮</button>
+          <button type="button" data-private-filter="餐飲" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">🍜 餐飲</button>
+          <button type="button" data-private-filter="購物" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">🛍️ 購物</button>
+          <button type="button" data-private-filter="交通門票" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">🎟️ 交通門票</button>
+          <button type="button" data-private-filter="其他" class="private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600">📌 其他</button>
+        </div>
+
+        <!-- 私人花費列表 -->
+        <div id="private-wallet-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 5: 備案名單與打包清單 (Backups & Checklist) ==================== -->
+      <section id="tab-more" class="tab-panel hidden space-y-4 animate-fade-in">
+        <!-- 子分頁切換 -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/70 rounded-2xl">
+          <button type="button" data-more-sub="food" class="more-sub-btn py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">🍡 美食＆必買</button>
+          <button type="button" data-more-sub="rainy" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">☔ 雨天備案</button>
+          <button type="button" data-more-sub="checklist" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">🧳 打包清單</button>
+        </div>
+
+        <!-- 子分頁 A：國際通 Tips & 口袋美食 -->
+        <div id="more-panel-food" class="space-y-3"></div>
+
+        <!-- 子分頁 B：雨天備案 -->
+        <div id="more-panel-rainy" class="hidden space-y-3"></div>
+
+        <!-- 子分頁 C：個人打包清單 (localStorage) -->
+        <div id="more-panel-checklist" class="hidden space-y-3">
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">個人打包進度</h3>
+                <p class="text-[11px] text-slate-400">狀態儲存於此手機瀏覽器，互不干擾</p>
+              </div>
+              <span id="checklist-progress-text" class="text-sm font-extrabold text-ocean-700">0 / 0</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-ocean-500 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- 新增自訂打包項目 -->
+            <form id="form-add-checklist" class="mt-3 flex gap-2">
+              <input id="input-new-checklist" type="text" placeholder="新增個人必帶物品（例如：暈船藥）" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-ocean-600 text-white text-xs font-bold active:scale-95 transition">新增</button>
+            </form>
+          </div>
+
+          <div id="checklist-container" class="space-y-3"></div>
+
+          <div class="text-center pt-1">
+            <button id="btn-reset-checklist" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">
+              重置所有勾選狀態
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== Bottom Navigation Bar (5 Tabs) ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 backdrop-blur-lg border-t border-slate-200/80 shadow-nav safe-bottom">
+      <div class="grid grid-cols-5 px-1 pt-2 pb-1">
+        <button type="button" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-ocean-700 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          <span class="text-[10px] font-bold">總覽</span>
+        </button>
+
+        <button type="button" data-tab="itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span class="text-[10px] font-bold">行程</span>
+        </button>
+
+        <button type="button" data-tab="shared-wallet" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span class="text-[10px] font-bold">公費</span>
+        </button>
+
+        <button type="button" data-tab="private-wallet" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span class="text-[10px] font-bold">私帳</span>
+        </button>
+
+        <button type="button" data-tab="more" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-slate-400 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span class="text-[10px] font-bold">備案清單</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: 全螢幕放大地址（給計程車司機看） ==================== -->
+  <div id="modal-driver" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-6">
+    <div class="flex items-center justify-between">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-400/30">
+        🚕 タクシー運転手さん用表示
+      </span>
+      <button id="btn-close-driver" type="button" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-xl font-bold">
+        ✕
+      </button>
+    </div>
+
+    <div class="my-auto text-center space-y-5 py-6">
+      <p class="text-base sm:text-lg font-bold text-amber-300 tracking-wide">
+        運転手さん、こちらの場所までお願いします。
+      </p>
+      <div class="bg-white text-slate-950 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+        <h2 id="driver-name" class="text-2xl sm:text-3xl font-extrabold leading-snug break-words"></h2>
+        <div class="h-px bg-slate-200"></div>
+        <p id="driver-jp-addr" class="text-2xl sm:text-4xl font-black text-ocean-800 leading-snug tracking-wide break-words select-all"></p>
+        <p id="driver-en-addr" class="text-sm text-slate-500 font-semibold"></p>
+        <p id="driver-note" class="text-xs text-slate-400"></p>
+      </div>
+    </div>
+
+    <div class="flex gap-3">
+      <button id="btn-copy-driver-addr" type="button" class="flex-1 py-3.5 rounded-2xl bg-ocean-600 hover:bg-ocean-500 font-bold text-sm transition">
+        📋 複製日文地址
+      </button>
+      <button id="btn-close-driver-bottom" type="button" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-sm transition">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: 新增 / 編輯行程 ==================== -->
+  <div id="modal-itinerary" onclick="if(event.target===this) closeModal('modal-itinerary')" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-itinerary-title" class="text-base font-extrabold text-slate-900">新增行程</h3>
+        <button type="button" onclick="closeModal('modal-itinerary')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="form-itinerary" class="space-y-3.5">
+        <input type="hidden" id="itin-id" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">第幾天</label>
+            <select id="itin-day" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500">
+              <option value="1">Day 1 (12/15 二)</option>
+              <option value="2">Day 2 (12/16 三)</option>
+              <option value="3">Day 3 (12/17 四)</option>
+              <option value="4">Day 4 (12/18 五)</option>
+              <option value="5">Day 5 (12/19 六)</option>
+              <option value="6">Day 6 (12/20 日)</option>
+              <option value="7">Day 7 (12/21 一)</option>
+              <option value="8">Day 8 (12/22 二)</option>
+              <option value="9">Day 9 (12/23 三)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">時間（24H）</label>
+            <input id="itin-time" type="time" value="09:00" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">地點／活動名稱 *</label>
+          <input id="itin-title" type="text" required placeholder="例如：美麗海水族館" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">類型標籤</label>
+          <select id="itin-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500">
+            <option value="景點">📍 景點</option>
+            <option value="美食">🍽️ 美食</option>
+            <option value="交通">🚗 交通</option>
+            <option value="住宿">🏨 住宿</option>
+            <option value="購物">🛍️ 購物</option>
+            <option value="體驗">✨ 體驗</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Google Maps 搜尋關鍵字（選填，留空則自動用地點名稱）</label>
+          <input id="itin-map-query" type="text" placeholder="例如：沖縄美ら海水族館" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">備註／提醒事項</label>
+          <textarea id="itin-notes" rows="3" placeholder="門票、預約時段、必買項目..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button id="btn-delete-itinerary-modal" type="button" class="hidden px-4 py-3 rounded-2xl bg-rose-50 text-rose-600 font-bold text-sm hover:bg-rose-100 transition">
+            刪除
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md shadow-ocean-600/20 transition">
+            儲存並即時同步
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: 新增公用錢包紀錄 ==================== -->
+  <div id="modal-shared" onclick="if(event.target===this) closeModal('modal-shared')" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">新增公費紀錄</h3>
+        <button type="button" onclick="closeModal('modal-shared')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="form-shared" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+          <button type="button" data-shared-type="expense" class="shared-type-btn py-2.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow-sm transition">💸 公費支出</button>
+          <button type="button" data-shared-type="income" class="shared-type-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition">💰 公費入金</button>
+        </div>
+        <input type="hidden" id="shared-type" value="expense" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">項目名稱 *</label>
+          <input id="shared-title" type="text" required placeholder="例如：泊港漁市場海鮮午餐 / 公費每人先繳" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">金額（日圓 JPY）*</label>
+          <input id="shared-amount" type="number" inputmode="decimal" min="1" step="any" required placeholder="例如：3500" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+          <p id="shared-twd-preview" class="text-[11px] font-semibold text-ocean-700 mt-1">約 NT$ 0</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">付款人／紀錄人 *</label>
+          <input id="shared-payer" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">備註（選填）</label>
+          <input id="shared-note" type="text" placeholder="例如：刷卡 / 現金支付" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+          儲存至公用錢包
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 新增私人錢包紀錄 ==================== -->
+  <div id="modal-private" onclick="if(event.target===this) closeModal('modal-private')" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">新增私人花費 🔒</h3>
+        <button type="button" onclick="closeModal('modal-private')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="form-private" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">分類</label>
+          <select id="private-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="伴手禮">🎁 伴手禮</option>
+            <option value="餐飲">🍜 餐飲</option>
+            <option value="購物">🛍️ 購物</option>
+            <option value="交通門票">🎟️ 交通門票</option>
+            <option value="其他">📌 其他</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">項目名稱 *</label>
+          <input id="private-title" type="text" required placeholder="例如：波上宮書包御守 / 寶可夢中心娃娃" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">金額（日圓 JPY）*</label>
+          <input id="private-amount" type="number" inputmode="decimal" min="1" step="any" required placeholder="例如：1800" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <p id="private-twd-preview" class="text-[11px] font-semibold text-rose-600 mt-1">約 NT$ 0</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">備註（選填）</label>
+          <input id="private-note" type="text" placeholder="給誰的禮物、店家名稱..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition">
+          儲存至私人錢包
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast 通知氣泡 -->
+  <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[60] opacity-0 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap"></div>
+  </div>
+
+  <!-- ==================== JavaScript (Firebase v10.12.2 Modular SDK) ==================== -->
+  <script type="module">
+    window.__OKI_APP_BOOTED__ = true;
+    // 讀取最上方 <head> 中設定的 firebaseConfig
+    const firebaseConfig = window.firebaseConfig || {};
+
+    // 載入 Firebase v10.12.2 Modular SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 初始化 Firebase（若尚未填寫真實 config 則直接顯示登入頁與設定提醒）
+    const isPlaceholderConfig = !firebaseConfig?.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY";
+    const isFileProtocol = window.location.protocol === "file:";
+    let app = null;
+    let auth = null;
+    let db = null;
+    const googleProvider = new GoogleAuthProvider();
+    if (!isPlaceholderConfig && !isFileProtocol) {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    /* =========================================================================
+       🌴 旅程靜態預設資料：OKI '26｜Island Christmas Escape
+       ========================================================================= */
+    const TRIP_START_DATE = "2026-12-15";
+    const TRIP_END_DATE = "2026-12-23";
+    const STORAGE_RATE_KEY = "oki26_jpy_twd_rate";
+    const STORAGE_CHECKLIST_KEY = "oki26_packing_checklist_v1";
+
+    // 沖繩三大區域經緯度（Open-Meteo 即時天氣使用）
+    const WEATHER_CITIES = {
+      naha: { name: "那霸", lat: 26.2124, lon: 127.6809 },
+      chatan: { name: "北谷", lat: 26.3167, lon: 127.7567 },
+      nago: { name: "名護", lat: 26.5915, lon: 127.9773 },
+    };
+
+    // 每日標題與日期對照
+    const DAY_META = [
+      { day: 1, date: "12/15 (二)", short: "12/15", subtitle: "抵達沖繩・那霸" },
+      { day: 2, date: "12/16 (三)", short: "12/16", subtitle: "波上宮・泊港漁市場・國際通・Churasun 6" },
+      { day: 3, date: "12/17 (四)", short: "12/17", subtitle: "達摩寺・首里城・奧武山公園・首里夜景" },
+      { day: 4, date: "12/18 (五)", short: "12/18", subtitle: "取車自駕・浦添・港川外人住宅・燈籠節" },
+      { day: 5, date: "12/19 (六)", short: "12/19", subtitle: "鯨鯊共游・殘波岬・美國村聖誕煙火" },
+      { day: 6, date: "12/20 (日)", short: "12/20", subtitle: "普天滿宮・Rycom 購物・東南植物樂園燈節" },
+      { day: 7, date: "12/21 (一)", short: "12/21", subtitle: "美麗海水族館・備瀨・古宇利島・名護美食" },
+      { day: 8, date: "12/22 (二)", short: "12/22", subtitle: "海中道路・泡瀨漁港・瀨長島還車・壽喜燒" },
+      { day: 9, date: "12/23 (三)", short: "12/23", subtitle: "那霸機場蘋果派・返程回台" },
+    ];
+
+    // 4 間飯店資訊（含經查核之官方日文地址，供司機全螢幕顯示）
+    const HOTELS = [
+      {
+        dates: "12/15 － 12/18（3 晚）",
+        area: "那霸",
+        name: "GuestHouse Matsuyama",
+        jpName: "ゲストハウス松山",
+        price: "JPY 20,196",
+        jpAddr: "〒900-0032 沖縄県那覇市松山1-7-6 葦原ビル2F",
+        enAddr: "Ashihara Bldg 2F, 1-7-6 Matsuyama, Naha, Okinawa",
+        note: "近單軌県庁前駅／美榮橋駅｜12/18 早上可先寄放行李，取車後回來領取",
+        mapQuery: "GuestHouse Matsuyama 沖縄県那覇市松山1-7-6",
+      },
+      {
+        dates: "12/18 － 12/20（2 晚）",
+        area: "北谷",
+        name: "北谷日落露臺酒店",
+        jpName: "ホテルサンセットテラス",
+        price: "JPY 28,336",
+        jpAddr: "〒904-0113 沖縄県中頭郡北谷町宮城3-223",
+        enAddr: "3-223 Miyagi, Chatan, Nakagami District, Okinawa",
+        note: "近砂邊海岸、美國村（12/19 20:00 聖誕煙火超方便）",
+        mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223",
+      },
+      {
+        dates: "12/20 － 12/22（2 晚）",
+        area: "名護",
+        name: "沖繩名護幸喜海灘貝斯特韋斯特飯店",
+        jpName: "ベストウェスタン 沖縄幸喜ビーチ",
+        price: "TWD 4,568",
+        jpAddr: "〒905-0025 沖縄県名護市幸喜117",
+        enAddr: "117 Koki, Nago, Okinawa",
+        note: "海濱第一排度假飯店・前往美麗海水族館與名護市區順路",
+        mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117",
+      },
+      {
+        dates: "12/22 － 12/23（1 晚）",
+        area: "那霸",
+        name: "每週海港景大廈飯店（本館）",
+        jpName: "沖縄ウィークリーハーバービューマンション 本館",
+        price: "USD 36.59",
+        jpAddr: "〒900-0021 沖縄県那覇市泉崎2-101-3",
+        enAddr: "2-101-3 Izumizaki, Naha, Okinawa",
+        note: "近單軌壺川站步行5分・隔天搭機至那霸機場車程約10-15分",
+        mapQuery: "沖縄ウィークリーハーバービューマンション 本館 那覇市泉崎2-101-3",
+      },
+    ];
+
+    // 預設九日行程草稿（資料庫為空時可「一鍵匯入」寫入 Firestore）
+    const DEFAULT_ITINERARY = [
+      // DAY 1
+      { day: 1, time: "18:20", title: "樂桃航空 MM930 起飛 → 抵達那霸", category: "交通", mapQuery: "那覇空港", notes: "最晚 16:00 抵達機場。20:50 抵達那霸機場，入境後搭乘單軌（ゆいレール）至県庁前駅。" },
+      { day: 1, time: "21:30", title: "入住 GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "12/15-17 連住三晚（JPY 20,196）。" },
+      { day: 1, time: "22:00", title: "宵夜：鮮魚と囲炉裏 炉端のエリー", category: "美食", mapQuery: "鮮魚と囲炉裏 炉端のエリー 那覇", notes: "居酒屋、爐端燒宵夜首選。" },
+
+      // DAY 2
+      { day: 2, time: "08:30", title: "早餐：MORNING BOWLS NAMINOUE CAFE", category: "美食", mapQuery: "MORNING BOWLS NAMINOUE CAFE Okinawa", notes: "波之上附近人氣質感早餐碗咖啡廳。" },
+      { day: 2, time: "09:30", title: "波上宮 & 波之上海灘", category: "景點", mapQuery: "波上宮 沖縄", notes: "琉球八社之首！必買超可愛「書包御守」，順遊波之上海灘。" },
+      { day: 2, time: "11:30", title: "泊港漁市場（順遊天久宮）", category: "美食", mapQuery: "泊いゆまち 泊港魚市場", notes: "體驗當地海產、當日現撈漁獲與平價生魚片；可順遊琉球八社之一的「天久宮」。" },
+      { day: 2, time: "14:00", title: "國際通逛街＆小吃探訪", category: "購物", mapQuery: "那覇 国際通り", notes: "奇蹟的一哩！伴手禮、街邊小吃（詳見「備案清單」分頁的國際通完整攻略）、體驗工房スターランド、美麗海直營店抽鯨鯊娃娃、琉服體驗。" },
+      { day: 2, time: "20:00", title: "Churasun 6 舞孃歌舞秀", category: "體驗", mapQuery: "Churasun 6 沖縄 那覇", notes: "已預訂 ど迫力プラン(含小費券10張)×2（JPY 15,040）。20:00 開放入場，20:30 場次開演！" },
+      { day: 2, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第二晚。" },
+
+      // DAY 3
+      { day: 3, time: "07:50", title: "西來院達摩寺", category: "景點", mapQuery: "西来院 達磨寺 那覇", notes: "FunPass 金口包兌換，建議 08:00 前抵達！" },
+      { day: 3, time: "09:30", title: "首里城跡", category: "景點", mapQuery: "首里城公園", notes: "大火修復後重新開放（參訪本殿需預約）。收集「御城印 I」、可以抽龍娃娃！" },
+      { day: 3, time: "12:00", title: "午餐：首里茶房 美里うどぅん", category: "美食", mapQuery: "首里茶房 美里うどぅん", notes: "首里城周邊古民家沖繩麵與茶房。" },
+      { day: 3, time: "14:30", title: "奧武山公園 ＋ 沖宮", category: "景點", mapQuery: "沖宮 奥武山公園", notes: "琉球八社之一，公園散步參拜。" },
+      { day: 3, time: "18:00", title: "雨乞嶽／龍潭「首里 結いの灯」", category: "景點", mapQuery: "首里城 龍潭 沖縄", notes: "傍晚與夜景浪漫散步。" },
+      { day: 3, time: "20:00", title: "柏青哥體驗 ＆ 屋台村宵夜加碼", category: "體驗", mapQuery: "国際通り屋台村", notes: "體驗日本柏青哥文化，宵夜續攤屋台氛圍！" },
+      { day: 3, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第三晚，明早 09:00 取車。" },
+
+      // DAY 4
+      { day: 4, time: "09:00", title: "TrustGo 取車（展開五日自駕）", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "地址：177-1 Yone, Tomigusuku（TWD 3,354，12/18 09:00 取車）。P.S. 行李可先寄放旅館，取車後返回領取。" },
+      { day: 4, time: "10:30", title: "浦添城跡 ＆ 浦添ようどれ", category: "景點", mapQuery: "浦添城跡 浦添ようどれ", notes: "收集浦添御城印、參訪浦添ようどれ。" },
+      { day: 4, time: "12:00", title: "港川外人住宅（香水・可麗露・舒芙蕾）", category: "美食", mapQuery: "港川ステイツサイドタウン", notes: "① 個人香水製作 The Flavor Design（可預約）\n② 必買人氣可麗露\n③ Cocoroar CAFE 舒芙蕾" },
+      { day: 4, time: "14:30", title: "PARCO CITY 午餐＆逛街", category: "購物", mapQuery: "サンエー浦添西海岸 PARCO CITY", notes: "海景大型購物中心，用餐與補貨。" },
+      { day: 4, time: "18:00", title: "體驗王國村咲村（琉球燈籠節）", category: "景點", mapQuery: "体験王国むら咲むら", notes: "需門票。可體驗琉服，欣賞冬季限定超美「琉球燈籠節」！晚餐可在園內或北谷解決。" },
+      { day: 4, time: "21:00", title: "入住：北谷日落露臺酒店", category: "住宿", mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223", notes: "ホテルサンセットテラス 連住兩晚（JPY 28,336）。" },
+
+      // DAY 5
+      { day: 5, time: "08:30", title: "鯨鯊共游體驗潛水", category: "體驗", mapQuery: "都屋漁港 ジンベエザメ 沖縄", notes: "近距離與鯨鯊共游！記得攜帶泳衣、毛巾與防寒衣/暈船藥。" },
+      { day: 5, time: "11:30", title: "座喜味城跡（視狀況前往）", category: "景點", mapQuery: "座喜味城跡", notes: "世界遺產城跡，收集「御城印 II」。" },
+      { day: 5, time: "13:00", title: "殘波岬 ＆ 殘波岬燈塔", category: "景點", mapQuery: "残波岬灯台", notes: "壯麗斷崖海景與純白燈塔。" },
+      { day: 5, time: "14:30", title: "點心：Shima Buns 肉桂捲", category: "美食", mapQuery: "Shima Buns Okinawa", notes: "超人氣好吃肉桂捲，建議提前預約前往時段！" },
+      { day: 5, time: "16:30", title: "美國村逛街、海灘夕陽＆20:00 聖誕煙火", category: "景點", mapQuery: "美浜アメリカンビレッジ", notes: "美式風格選物店、海灘散步、晚餐，重頭戲 20:00 聖誕煙火🎆！" },
+      { day: 5, time: "21:30", title: "返回住宿：北谷日落露臺酒店", category: "住宿", mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223", notes: "北谷第二晚。" },
+
+      // DAY 6
+      { day: 6, time: "09:30", title: "普天滿宮（鐘乳石洞窟）", category: "景點", mapQuery: "普天満宮 沖縄", notes: "琉球八社之一，神社內藏有神秘鐘乳石洞窟可免費登記參觀。" },
+      { day: 6, time: "11:00", title: "中城城跡（視狀況前往）", category: "景點", mapQuery: "中城城跡", notes: "世界遺產城跡，收集「御城印 III」。" },
+      { day: 6, time: "12:30", title: "Aeon Mall Okinawa Rycom（午餐＋爆買）", category: "購物", mapQuery: "イオンモール沖縄ライカム", notes: "必逛名單：Pokémon Center Okinawa、Gachagacha no mori、Donguri Republic、KOJIMA×Bic Camera、3COINS+plus、DAISO、H&M、GU、UNIQLO、Workman Colors、mont-bell、ABC-MART、OWNDAYS。" },
+      { day: 6, time: "18:00", title: "東南植物樂園（冬季南國燈飾）", category: "景點", mapQuery: "東南植物楽園", notes: "使用 FunPass 兌換門票！欣賞沖繩冬季必看「沖繩南國燈飾」。" },
+      { day: 6, time: "21:00", title: "入住：沖繩名護幸喜海灘貝斯特韋斯特飯店", category: "住宿", mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117", notes: "ベストウェスタン 沖縄幸喜ビーチ 連住兩晚（TWD 4,568）。" },
+
+      // DAY 7
+      { day: 7, time: "07:30", title: "早餐：CAMEL SANDWICH & SMOOTHIE", category: "美食", mapQuery: "CAMEL SANDWICH & SMOOTHIE Okinawa", notes: "評價超高的好吃三明治與果昔！" },
+      { day: 7, time: "08:30", title: "沖繩美麗海水族館（FunPass 兌換）", category: "景點", mapQuery: "沖縄美ら海水族館", notes: "08:30 入場\n09:00 黑潮探險開放\n09:30 鬼蝠魟餵食秀\n10:30 海豚劇場秀\n11:00 海龜餵食體驗" },
+      { day: 7, time: "12:00", title: "備瀨福木林道", category: "景點", mapQuery: "備瀬のフクギ並木", notes: "可以租單車漫遊綠意盎然的福木林道與海邊。" },
+      { day: 7, time: "13:15", title: "今歸仁城跡（視狀況前往）", category: "景點", mapQuery: "今帰仁城跡", notes: "世界遺產城跡，收集「御城印 IV」。" },
+      { day: 7, time: "14:00", title: "午餐：KOURI SHRIMP 蝦蝦飯 / ウニどん海膽蓋飯", category: "美食", mapQuery: "KOURI SHRIMP 古宇利島", notes: "古宇利島必吃蒜香蝦蝦飯與鮮甜海膽蓋飯！" },
+      { day: 7, time: "15:15", title: "古宇利海洋塔 ＆ 古宇利大橋", category: "景點", mapQuery: "古宇利オーシャンタワー", notes: "使用 FunPass 兌換門票，眺望古宇利大橋無敵海景。" },
+      { day: 7, time: "17:00", title: "最美星巴克：名護21世紀之森公園あけみおてらす店", category: "美食", mapQuery: "スターバックス コーヒー 名護21世紀の森公園あけみおてらす店", notes: "看海喝咖啡放空小憩。" },
+      { day: 7, time: "18:30", title: "晚餐：crab noodle 3.0 名護店", category: "美食", mapQuery: "crab noodle 3.0 名護", notes: "法式風格的沖繩琉球蕎麥麵，濃郁螃蟹風味！" },
+      { day: 7, time: "20:30", title: "返回住宿：名護幸喜海灘貝斯特韋斯特飯店", category: "住宿", mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117", notes: "名護第二晚。" },
+
+      // DAY 8
+      { day: 8, time: "10:30", title: "早午餐：Beachy Okinawa（已預約 10:30）", category: "美食", mapQuery: "Beachy Okinawa", notes: "超厲害的龍蝦堡及精緻甜點，務必準時 10:30 抵達！" },
+      { day: 8, time: "12:00", title: "海中道路 ＆ あやはし館（海之驛站）", category: "景點", mapQuery: "海の駅 あやはし館", notes: "兜風跨海公路，中途停靠海之驛站拍照。" },
+      { day: 8, time: "13:15", title: "勝連城跡（視狀況前往）", category: "景點", mapQuery: "勝連城跡", notes: "世界遺產城跡，收集「御城印 V」完成大滿貫！" },
+      { day: 8, time: "14:30", title: "泡瀨漁港（泡瀨之星 焗烤龍蝦）", category: "美食", mapQuery: "泡瀬漁港 パヤオ直売店", notes: "簡單走走，品嚐「泡瀨之星」招牌焗烤龍蝦。" },
+      { day: 8, time: "16:30", title: "瀨長島夕陽、飛機起降＆幸福鬆餅", category: "景點", mapQuery: "瀬長島ウミカジテラス", notes: "P.S. 視時間先將行李放至那霸飯店後，再前往瀨長島看夕陽、拍飛機起降、吃幸福鬆餅。" },
+      { day: 8, time: "19:00", title: "TrustGo 還車", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "19:00 前加滿油歸還車輛（177-1 Yone, Tomigusuku）。" },
+      { day: 8, time: "20:00", title: "晚餐：お肉の一心 壽喜燒 ＋ 最後採買", category: "美食", mapQuery: "お肉の一心 那覇", notes: "沖繩最後一晚豪華壽喜燒大餐，飯後藥妝/伴手禮最後採買！" },
+      { day: 8, time: "22:00", title: "入住：每週海港景大廈飯店 本館", category: "住宿", mapQuery: "沖縄ウィークリーハーバービューマンション 本館", notes: "那霸最後一晚（USD 36.59），明早 07:00 前抵機場。" },
+
+      // DAY 9
+      { day: 9, time: "07:00", title: "抵達那霸機場 ＆ 必吃沖縄ミレメーレ蘋果派", category: "美食", mapQuery: "沖縄ミレメーレ 那覇空港店", notes: "最晚 07:00 抵達機場報到！必買必吃人生蘋果派「沖縄ミレメーレ那覇空港店」。" },
+      { day: 9, time: "09:45", title: "台灣虎航 IT231 返程回台", category: "交通", mapQuery: "那覇空港 国際線", notes: "09:45 起飛 → 10:20 抵達台灣桃園機場，圓滿結束 OKI '26 旅程！" },
+    ];
+
+    // 國際通 Tips 與口袋美食名單
+    const FOOD_AND_SHOPPING_BACKUPS = [
+      {
+        group: "🍡 國際通必吃小吃口袋名單",
+        items: [
+          { name: "國際通屋台村", desc: "超過 20 間沖繩在地料理小攤，氣氛最棒的宵夜微醺去處", query: "国際通り屋台村" },
+          { name: "豬肉蛋飯糰 本店 (ポークたまごおにぎり)", desc: "牧志市場旁人氣始祖店，炸蝦、苦瓜口味必吃", query: "ポーたま 牧志市場店" },
+          { name: "福助の玉子焼き", desc: "超厚實爆汁現煎玉子燒與午餐肉玉子飯糰", query: "福助の玉子焼き 牧志" },
+          { name: "ふくぎや (FUKUGIYA) 年輪蛋糕", desc: "沖繩黑糖、紅芋、蜂蜜現烤人氣年輪蛋糕伴手禮", query: "ふくぎや 国際通り" },
+          { name: "Fontana Gelato 義式冰淇淋", desc: "沖繩紅芋、海鹽、雪鹽等在地手工義式冰淇淋", query: "Fontana Gelato 国際通り" },
+          { name: "第一牧志公設市場", desc: "一樓挑活海鮮、二樓代客料理，體驗最道地沖繩味", query: "第一牧志公設市場" },
+          { name: "一蘭 那霸國際通店 / 10円パン / 蛸屋本店", desc: "隨時嘴饞的拉麵、起司十元燒與章魚燒", query: "一蘭 那覇国際通り店" },
+        ],
+      },
+      {
+        group: "🎁 國際通特色小店與必買清單",
+        items: [
+          { name: "美麗海水族館直營店（Umichurara）", desc: "不用跑北部也能抽超人氣「鯨鯊娃娃」一番賞！", query: "アンテナショップ うみちゅらら 国際通り" },
+          { name: "体験工房スターランド", desc: "特色手作紀念品小店", query: "体験工房スターランド 沖縄" },
+          { name: "琉服體驗（花彩 琉裝スタジオ / 琉装苑）", desc: "國際通周邊高評價琉球傳統服飾體驗店家", query: "琉装スタジオ 国際通り" },
+          { name: "必買伴手禮：沖繩石垣島辣油、沖繩海帶", desc: "國際通土產店與牧志市場周邊皆可入手", query: "国際通り 土産 沖縄" },
+        ],
+      },
+    ];
+
+    // 沖繩雨天備案清單（依地區精選 6 個）
+    const RAINY_BACKUPS = [
+      { area: "南部・豐見城", name: "DMM Kariyushi 水族館 ＋ iias 沖繩豐崎", desc: "全室內聲光互動水族館，緊鄰大型海景商場與 LOFT，距離機場與還車點超近，雨天首選！", query: "DMMかりゆし水族館" },
+      { area: "中部・浦添", name: "SAN-A 浦添西海岸 PARCO CITY", desc: "沖繩規模頂尖室內海景百貨，超過 250 間店鋪、敘敘苑燒肉與無印良品，躲雨一整天沒問題。", query: "サンエー浦添西海岸 PARCO CITY" },
+      { area: "中部・北中城", name: "AEON Mall Okinawa Rycom", desc: "寶可夢中心、Bic Camera、大創、3COINS、服飾品牌一次逛齊，超好停車的全室內賣場。", query: "イオンモール沖縄ライカム" },
+      { area: "南部・南城", name: "沖繩世界・玉泉洞（鐘乳石洞）", desc: "日本第二大鐘乳石洞，全程洞內參觀不受下雨影響，還能看室內太鼓表演。", query: "おきなわワールド 玉泉洞" },
+      { area: "那霸市區", name: "沖繩縣立博物館・美術館 (OkiMyu)", desc: "建築極具琉球城堡美感，深度了解琉球王國歷史與藝術，雨天質感替代首里戶外行程。", query: "沖縄県立博物館・美術館" },
+      { area: "北部・名護", name: "名護鳳梨園 / 許田道之驛", desc: "搭全自動有頂鳳梨車遊園、免費試吃鳳梨蛋糕與鳳梨酒，北部下雨最輕鬆的備案。", query: "ナゴパイナップルパーク" },
+    ];
+
+    // 個人打包清單預設項目（儲存於 localStorage）
+    const DEFAULT_CHECKLIST = [
+      { id: "doc-1", group: "🪪 證件與行前必備", text: "護照（效期 6 個月以上）" },
+      { id: "doc-2", group: "🪪 證件與行前必備", text: "台灣駕照正本 ＋ 駕照日文譯本（自駕必帶！）" },
+      { id: "doc-3", group: "🪪 證件與行前必備", text: "電子機票 / 飯店訂單 / Visit Japan Web QR Code" },
+      { id: "doc-4", group: "🪪 證件與行前必備", text: "日圓現金 ＋ 海外回饋信用卡 ＋ 旅平險保單" },
+      { id: "doc-5", group: "🪪 證件與行前必備", text: "FunPass / Churasun 6 / 鯨鯊潛水憑證" },
+      { id: "tech-1", group: "📱 3C 與網路", text: "eSIM 30G/10天 設定完成（確認開通方式）" },
+      { id: "tech-2", group: "📱 3C 與網路", text: "行動電源 ＋ 充電線（需手提上機）" },
+      { id: "tech-3", group: "📱 3C 與網路", text: "車用手機架 / 車充 USB 線（自駕導航超實用）" },
+      { id: "tech-4", group: "📱 3C 與網路", text: "相機 / GoPro（鯨鯊共游水下攝影）" },
+      { id: "wear-1", group: "🧥 12 月沖繩衣物（約 16–22°C）", text: "薄長袖 / 短袖洋蔥式穿搭（室內與中午偏暖）" },
+      { id: "wear-2", group: "🧥 12 月沖繩衣物（約 16–22°C）", text: "防風外套（海邊、殘波岬、晚上看煙火風大）" },
+      { id: "wear-3", group: "🧥 12 月沖繩衣物（約 16–22°C）", text: "泳衣 ＋ 替換衣物（12/19 鯨鯊共游用）" },
+      { id: "wear-4", group: "🧥 12 月沖繩衣物（約 16–22°C）", text: "好走耐走的運動鞋 ＋ 墨鏡 ＋ 摺疊傘" },
+      { id: "care-1", group: "🧴 藥品與日常用品", text: "暈船藥（鯨鯊搭船必備）、常備感冒胃藥" },
+      { id: "care-2", group: "🧴 藥品與日常用品", text: "保濕保養品、防曬乳、個人牙刷牙膏" },
+      { id: "care-3", group: "🧴 藥品與日常用品", text: "購物摺疊袋（日本塑膠袋皆需付費）" },
+    ];
+
+    /* =========================================================================
+       📦 應用程式狀態 (State)
+       ========================================================================= */
+    // 依今天日期決定預設開啟的 Day（若在旅程期間內自動定位當日）
+    function getInitialSelectedDay() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const start = new Date(`${TRIP_START_DATE}T00:00:00`);
+      const end = new Date(`${TRIP_END_DATE}T00:00:00`);
+      if (today >= start && today <= end) {
+        return Math.min(Math.max(Math.floor((today - start) / 86400000) + 1, 1), 9);
+      }
+      return 1;
+    }
+
+    let currentUser = null;
+    let activeTab = "dashboard";
+    let selectedDay = getInitialSelectedDay();
+    let selectedWeatherCity = "naha";
+    let sharedFilter = "all";
+    let privateFilter = "all";
+    let jpyToTwdRate = parseFloat(localStorage.getItem(STORAGE_RATE_KEY)) || 0.21;
+
+    let itineraryItems = [];
+    let sharedItems = [];
+    let privateItems = [];
+    let unsubscribers = [];
+    let isDenied = false;
+
+    /* =========================================================================
+       🛠️ 工具函式
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatJPY(num) {
+      const n = Math.round(Number(num) || 0);
+      return `${n < 0 ? "-" : ""}¥${Math.abs(n).toLocaleString("en-US")}`;
+    }
+
+    function formatTWD(jpyAmount) {
+      const twd = Math.round((Number(jpyAmount) || 0) * jpyToTwdRate);
+      return `${twd < 0 ? "-" : ""}NT$ ${Math.abs(twd).toLocaleString("en-US")}`;
+    }
+
+    function buildMapsUrl(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      const inner = document.getElementById("toast-inner");
+      inner.textContent = msg;
+      inner.className = `px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap ${
+        isError ? "bg-rose-600 text-white" : "bg-slate-900/95 text-white"
+      }`;
+      toast.classList.remove("opacity-0", "-translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+
+    function showScreen(screenId) {
+      ["screen-loading", "screen-login", "screen-denied", "screen-app"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+    }
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function clearFirestoreListeners() {
+      unsubscribers.forEach((fn) => {
+        try { fn(); } catch (_) {}
+      });
+      unsubscribers = [];
+    }
+
+    /* =========================================================================
+       🔐 登入與權限控制 (Auth & Permission-Denied Guard)
+       ========================================================================= */
+    function triggerPermissionDenied() {
+      if (isDenied) return;
+      isDenied = true;
+      clearFirestoreListeners();
+      itineraryItems = [];
+      sharedItems = [];
+      privateItems = [];
+      if (currentUser) {
+        document.getElementById("denied-email").textContent = currentUser.email || "(無 Email)";
+        const uidBtn = document.getElementById("btn-copy-uid");
+        uidBtn.textContent = currentUser.uid;
+        uidBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(currentUser.uid);
+            showToast("已複製您的 UID");
+          } catch (_) {
+            showToast("無法複製，請手動選取", true);
+          }
+        };
+      }
+      showScreen("screen-denied");
+    }
+
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      const errEl = document.getElementById("login-error-msg");
+      errEl.classList.add("hidden");
+      if (isFileProtocol) {
+        errEl.textContent = "請改用 http://localhost 或部署後的 https:// 網址開啟再登入。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (isPlaceholderConfig) {
+        errEl.textContent = "請先於程式碼最上方替換您的 firebaseConfig 再登入。";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error("Login error:", err);
+        let msg = "登入失敗，請稍後再試。";
+        if (err.code === "auth/popup-closed-by-user") msg = "您已關閉登入視窗。";
+        else if (err.code === "auth/popup-blocked") msg = "瀏覽器阻擋了彈出視窗，請允許彈出視窗後重試。";
+        else if (err.code === "auth/unauthorized-domain") msg = "此網域尚未加入 Firebase Authentication 授權網域。";
+        errEl.textContent = msg;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    async function handleLogout() {
+      clearFirestoreListeners();
+      itineraryItems = [];
+      sharedItems = [];
+      privateItems = [];
+      isDenied = false;
+      try {
+        await signOut(auth);
+        showToast("已登出帳號");
+      } catch (err) {
+        showToast("登出失敗：" + err.message, true);
+      }
+    }
+
+    document.getElementById("btn-logout").addEventListener("click", handleLogout);
+    document.getElementById("btn-denied-logout").addEventListener("click", handleLogout);
+
+    if (isFileProtocol) {
+      const warnEl = document.getElementById("config-warning");
+      warnEl.innerHTML = `<p class="font-bold mb-1">⚠️ 請透過網址 (http:// 或 https://) 開啟網頁</p><p>直接雙擊本機 HTML 檔案（<code class="bg-amber-100 px-1 rounded">file://</code>）會被瀏覽器與 Firebase Google 登入阻擋。請部署至 GitHub Pages / Firebase Hosting，或使用本機伺服器（如 <code class="bg-amber-100 px-1 rounded">http://localhost</code>）開啟。</p>`;
+      warnEl.classList.remove("hidden");
+      showScreen("screen-login");
+    } else if (isPlaceholderConfig) {
+      document.getElementById("config-warning").classList.remove("hidden");
+      showScreen("screen-login");
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        clearFirestoreListeners();
+        isDenied = false;
+        currentUser = user;
+
+        if (!user) {
+          itineraryItems = [];
+          sharedItems = [];
+          privateItems = [];
+          showScreen("screen-login");
+          return;
+        }
+
+        // 更新頂部使用者頭像與名稱
+        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "旅伴");
+        document.getElementById("user-name").textContent = displayName;
+        const avatarImg = document.getElementById("user-avatar");
+        const avatarFallback = document.getElementById("user-avatar-fallback");
+        if (user.photoURL) {
+          avatarImg.src = user.photoURL;
+          avatarImg.classList.remove("hidden");
+          avatarFallback.classList.add("hidden");
+        } else {
+          avatarImg.classList.add("hidden");
+          avatarFallback.textContent = displayName.charAt(0).toUpperCase();
+          avatarFallback.classList.remove("hidden");
+        }
+
+        // 啟動 Firestore 即時監聽（若任一共享集合回傳 permission-denied，立即切換至無權限畫面）
+        startRealtimeSubscriptions(user);
+      });
+    }
+
+    function startRealtimeSubscriptions(user) {
+      let itineraryReady = false;
+      let sharedReady = false;
+      let appEntered = false;
+
+      const tryEnterApp = () => {
+        if (!isDenied && !appEntered && itineraryReady && sharedReady) {
+          appEntered = true;
+          showScreen("screen-app");
+          initDashboardStaticOnce();
+          fetchWeather(selectedWeatherCity);
+        }
+      };
+
+      // 1) 每日行程即時監聽：trips/main/itinerary
+      const unsubItinerary = onSnapshot(
+        collection(db, "trips", "main", "itinerary"),
+        (snapshot) => {
+          itineraryItems = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          itineraryItems.sort((a, b) => {
+            if ((a.day || 1) !== (b.day || 1)) return (a.day || 1) - (b.day || 1);
+            const tA = a.time || "99:99";
+            const tB = b.time || "99:99";
+            if (tA !== tB) return tA.localeCompare(tB);
+            return (a.order || 0) - (b.order || 0);
+          });
+          itineraryReady = true;
+          renderDayTabs();
+          renderItinerary();
+          tryEnterApp();
+        },
+        (error) => {
+          console.error("Itinerary listener error:", error);
+          if (error.code === "permission-denied") {
+            triggerPermissionDenied();
+          } else {
+            showToast("讀取行程失敗：" + error.message, true);
+          }
+        }
+      );
+
+      // 2) 公用錢包即時監聽：trips/main/shared_wallet
+      const unsubShared = onSnapshot(
+        collection(db, "trips", "main", "shared_wallet"),
+        (snapshot) => {
+          sharedItems = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          sharedItems.sort((a, b) => {
+            const msA = a.createdAt?.toMillis?.() || a.createdAtMs || 0;
+            const msB = b.createdAt?.toMillis?.() || b.createdAtMs || 0;
+            return msB - msA;
+          });
+          sharedReady = true;
+          renderSharedWallet();
+          tryEnterApp();
+        },
+        (error) => {
+          console.error("Shared wallet listener error:", error);
+          if (error.code === "permission-denied") {
+            triggerPermissionDenied();
+          } else {
+            showToast("讀取公用錢包失敗：" + error.message, true);
+          }
+        }
+      );
+
+      // 3) 私人錢包即時監聽：private_wallets/{UID}/expenses
+      const unsubPrivate = onSnapshot(
+        collection(db, "private_wallets", user.uid, "expenses"),
+        (snapshot) => {
+          privateItems = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          privateItems.sort((a, b) => {
+            const msA = a.createdAt?.toMillis?.() || a.createdAtMs || 0;
+            const msB = b.createdAt?.toMillis?.() || b.createdAtMs || 0;
+            return msB - msA;
+          });
+          renderPrivateWallet();
+        },
+        (error) => {
+          console.error("Private wallet listener error:", error);
+          if (error.code === "permission-denied") {
+            // 若私人錢包權限錯誤，提示使用者檢查 Firestore Rules
+            showToast("私人錢包權限受限，請檢查 Firestore 安全規則", true);
+          }
+        }
+      );
+
+      unsubscribers.push(unsubItinerary, unsubShared, unsubPrivate);
+    }
+
+    /* =========================================================================
+       🧭 底部 5 分頁導覽列切換
+       ========================================================================= */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach((el) => {
+        el.classList.toggle("hidden", el.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("text-ocean-700", isActive);
+        btn.classList.toggle("bg-ocean-50/80", isActive);
+        btn.classList.toggle("text-slate-400", !isActive);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    /* =========================================================================
+       📊 TAB 1: 總覽、倒數、即時天氣、匯率、飯店司機全螢幕
+       ========================================================================= */
+    let dashboardInited = false;
+    function initDashboardStaticOnce() {
+      if (dashboardInited) return;
+      dashboardInited = true;
+      renderCountdown();
+      initCurrencyConverter();
+      renderHotels();
+      renderBackupsAndChecklist();
+    }
+
+    function renderCountdown() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const start = new Date(`${TRIP_START_DATE}T00:00:00`);
+      const end = new Date(`${TRIP_END_DATE}T00:00:00`);
+
+      const labelEl = document.getElementById("countdown-label");
+      const valEl = document.getElementById("countdown-value");
+      const unitEl = document.getElementById("countdown-unit");
+
+      if (today < start) {
+        const diffDays = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+        labelEl.textContent = "距離出發";
+        valEl.textContent = diffDays;
+        unitEl.textContent = "天";
+      } else if (today >= start && today <= end) {
+        const currentDay = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+        labelEl.textContent = "旅程進行中";
+        valEl.textContent = `D${currentDay}`;
+        unitEl.textContent = "/ 9 天";
+        selectedDay = Math.min(Math.max(currentDay, 1), 9);
+      } else {
+        labelEl.textContent = "旅程狀態";
+        valEl.textContent = "完成";
+        unitEl.textContent = "回憶滿載";
+      }
+    }
+
+    // WMO 天氣代碼轉換（圖示 + 中文敘述）
+    function parseWeatherCode(code) {
+      if (code === 0) return { icon: "☀️", text: "晴朗無雲" };
+      if ([1, 2].includes(code)) return { icon: "🌤️", text: "晴時多雲" };
+      if (code === 3) return { icon: "☁️", text: "多雲陰天" };
+      if ([45, 48].includes(code)) return { icon: "🌫️", text: "有霧" };
+      if ([51, 53, 55, 56, 57].includes(code)) return { icon: "🌦️", text: "毛毛細雨" };
+      if ([61, 63, 65, 66, 67].includes(code)) return { icon: "🌧️", text: "降雨" };
+      if ([80, 81, 82].includes(code)) return { icon: "🌦️", text: "短暫陣雨" };
+      if ([95, 96, 99].includes(code)) return { icon: "⛈️", text: "雷陣雨" };
+      return { icon: "⛅", text: "多雲" };
+    }
+
+    async function fetchWeather(cityKey) {
+      selectedWeatherCity = cityKey;
+      const city = WEATHER_CITIES[cityKey] || WEATHER_CITIES.naha;
+
+      document.querySelectorAll(".weather-city-btn").forEach((btn) => {
+        const active = btn.dataset.city === cityKey;
+        btn.className = `weather-city-btn px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+          active ? "bg-ocean-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+        }`;
+      });
+
+      document.getElementById("weather-desc").textContent = "更新中...";
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Weather HTTP " + res.status);
+        const data = await res.json();
+
+        const currentTemp = Math.round(data.current.temperature_2m);
+        const wmo = parseWeatherCode(data.current.weather_code);
+        const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+        const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+        const rainProb = data.daily.precipitation_probability_max[0] ?? 0;
+
+        document.getElementById("weather-icon").textContent = wmo.icon;
+        document.getElementById("weather-temp").textContent = `${currentTemp}°C`;
+        document.getElementById("weather-desc").textContent = wmo.text;
+        document.getElementById("weather-max").textContent = maxTemp;
+        document.getElementById("weather-min").textContent = minTemp;
+        document.getElementById("weather-rain").textContent = rainProb;
+
+        const nowTime = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+        document.getElementById("weather-updated").textContent = `${city.name}即時氣溫・${nowTime} 更新`;
+      } catch (err) {
+        console.error("Open-Meteo error:", err);
+        document.getElementById("weather-icon").textContent = "📡";
+        document.getElementById("weather-desc").textContent = "暫時無法取得天氣";
+      }
+    }
+
+    document.querySelectorAll(".weather-city-btn").forEach((btn) => {
+      btn.addEventListener("click", () => fetchWeather(btn.dataset.city));
+    });
+    document.getElementById("btn-refresh-weather").addEventListener("click", () => fetchWeather(selectedWeatherCity));
+
+    // 簡易匯率換算器（JPY ⇄ TWD，同步全站台幣換算顯示）
+    function initCurrencyConverter() {
+      const rateInput = document.getElementById("rate-input");
+      const jpyInput = document.getElementById("calc-jpy");
+      const twdInput = document.getElementById("calc-twd");
+
+      rateInput.value = jpyToTwdRate;
+      twdInput.value = Math.round((parseFloat(jpyInput.value) || 0) * jpyToTwdRate);
+
+      const updateFromJpy = () => {
+        const jpy = parseFloat(jpyInput.value);
+        twdInput.value = isNaN(jpy) ? "" : Math.round(jpy * jpyToTwdRate);
+      };
+
+      const updateFromTwd = () => {
+        const twd = parseFloat(twdInput.value);
+        jpyInput.value = isNaN(twd) ? "" : Math.round(twd / jpyToTwdRate);
+      };
+
+      jpyInput.addEventListener("input", updateFromJpy);
+      twdInput.addEventListener("input", updateFromTwd);
+
+      rateInput.addEventListener("input", () => {
+        const val = parseFloat(rateInput.value);
+        if (val > 0) {
+          jpyToTwdRate = val;
+          localStorage.setItem(STORAGE_RATE_KEY, String(val));
+          updateFromJpy();
+          renderSharedWallet();
+          renderPrivateWallet();
+        }
+      });
+
+      document.querySelectorAll(".quick-jpy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          jpyInput.value = btn.dataset.jpy;
+          updateFromJpy();
+        });
+      });
+    }
+
+    // 渲染飯店資訊卡
+    function renderHotels() {
+      const container = document.getElementById("hotels-list");
+      container.innerHTML = HOTELS.map((h, idx) => `
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-ocean-100 text-ocean-800">${escapeHtml(h.area)}</span>
+                <span class="text-[11px] font-bold text-slate-500">${escapeHtml(h.dates)}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(h.name)}</h3>
+              <p class="text-[11px] font-semibold text-slate-500">${escapeHtml(h.jpName)}｜${escapeHtml(h.price)}</p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700 font-medium bg-white px-2.5 py-1.5 rounded-xl border border-slate-200/60">
+            📍 ${escapeHtml(h.jpAddr)}
+          </p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">${escapeHtml(h.note)}</p>
+          <div class="flex gap-2 pt-0.5">
+            <button type="button" data-hotel-idx="${idx}" class="btn-hotel-driver flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-bold transition">
+              🚕 全螢幕顯示給司機看
+            </button>
+            <a href="${buildMapsUrl(h.mapQuery)}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition">
+              🗺️ 地圖
+            </a>
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".btn-hotel-driver").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const h = HOTELS[Number(btn.dataset.hotelIdx)];
+          window.openDriverModal(h.jpName, h.jpAddr, h.enAddr, `${h.name}（${h.dates}）`);
+        });
+      });
+    }
+
+    // 全螢幕司機地址彈窗
+    let currentDriverJpAddr = "";
+    window.openDriverModal = function (name, jpAddr, enAddr, note) {
+      currentDriverJpAddr = jpAddr;
+      document.getElementById("driver-name").textContent = name;
+      document.getElementById("driver-jp-addr").textContent = jpAddr;
+      document.getElementById("driver-en-addr").textContent = enAddr || "";
+      document.getElementById("driver-note").textContent = note || "";
+      openModal("modal-driver");
+    };
+
+    document.getElementById("btn-close-driver").addEventListener("click", () => window.closeModal("modal-driver"));
+    document.getElementById("btn-close-driver-bottom").addEventListener("click", () => window.closeModal("modal-driver"));
+    document.getElementById("btn-copy-driver-addr").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentDriverJpAddr);
+        showToast("已複製日文地址！");
+      } catch (_) {
+        showToast("無法自動複製，請直接長按地址複製", true);
+      }
+    });
+
+    /* =========================================================================
+       🗓️ TAB 2: 每日行程與即時編輯 (trips/main/itinerary)
+       ========================================================================= */
+    const CATEGORY_STYLES = {
+      "景點": { badge: "bg-sky-50 text-sky-700 border-sky-200", emoji: "📍" },
+      "美食": { badge: "bg-amber-50 text-amber-700 border-amber-200", emoji: "🍽️" },
+      "交通": { badge: "bg-indigo-50 text-indigo-700 border-indigo-200", emoji: "🚗" },
+      "住宿": { badge: "bg-violet-50 text-violet-700 border-violet-200", emoji: "🏨" },
+      "購物": { badge: "bg-pink-50 text-pink-700 border-pink-200", emoji: "🛍️" },
+      "體驗": { badge: "bg-emerald-50 text-emerald-700 border-emerald-200", emoji: "✨" },
+    };
+
+    function renderDayTabs() {
+      const container = document.getElementById("day-tabs");
+      container.innerHTML = DAY_META.map((m) => {
+        const count = itineraryItems.filter((it) => Number(it.day) === m.day).length;
+        const active = m.day === selectedDay;
+        return `
+          <button type="button" data-day="${m.day}" class="day-tab-btn shrink-0 px-3.5 py-2 rounded-2xl text-left border transition ${
+            active
+              ? "bg-ocean-600 text-white border-ocean-600 shadow-md shadow-ocean-600/20"
+              : "bg-white text-slate-600 border-slate-200 hover:border-ocean-300"
+          }">
+            <div class="text-xs font-extrabold leading-none">Day ${m.day}</div>
+            <div class="text-[10px] mt-1 ${active ? "text-ocean-100" : "text-slate-400"}">${m.short} · ${count}</div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".day-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedDay = Number(btn.dataset.day);
+          renderDayTabs();
+          renderItinerary();
+        });
+      });
+    }
+
+    function renderItinerary() {
+      const meta = DAY_META.find((m) => m.day === selectedDay) || DAY_META[0];
+      const dayItems = itineraryItems.filter((it) => Number(it.day) === selectedDay);
+
+      document.getElementById("day-banner-title").textContent = `DAY ${meta.day}｜${meta.date}`;
+      document.getElementById("day-banner-subtitle").textContent = meta.subtitle;
+      document.getElementById("day-item-count").textContent = `${dayItems.length} 項行程`;
+
+      const emptyImportEl = document.getElementById("itinerary-empty-import");
+      const listEl = document.getElementById("itinerary-list");
+
+      if (itineraryItems.length === 0) {
+        emptyImportEl.classList.remove("hidden");
+        listEl.innerHTML = "";
+        return;
+      }
+      emptyImportEl.classList.add("hidden");
+
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-soft">
+            <div class="text-3xl mb-2">🌴</div>
+            <p class="text-sm font-bold text-slate-700">這一天還沒有安排行程</p>
+            <p class="text-xs text-slate-400 mt-1">點擊右上角「+ 新增行程」即可加入並即時同步</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = dayItems.map((item) => {
+        const style = CATEGORY_STYLES[item.category] || CATEGORY_STYLES["景點"];
+        const mapSearch = item.mapQuery?.trim() ? item.mapQuery : `${item.title} 沖縄`;
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold font-mono tracking-tight">
+                  ${escapeHtml(item.time || "--:--")}
+                </span>
+                <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold border ${style.badge}">
+                  ${style.emoji} ${escapeHtml(item.category || "景點")}
+                </span>
+              </div>
+              <button type="button" data-edit-id="${escapeHtml(item.id)}" class="btn-edit-itinerary px-2.5 py-1 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-ocean-50 hover:text-ocean-700 transition">
+                編輯
+              </button>
+            </div>
+
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h3>
+              ${item.notes ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(item.notes)}</p>` : ""}
+            </div>
+
+            <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-100">
+              <a href="${buildMapsUrl(mapSearch)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 text-xs font-bold transition">
+                <span>🗺️</span>
+                <span>開啟 Google Maps</span>
+              </a>
+              ${item.updatedBy ? `<span class="text-[10px] text-slate-400 truncate max-w-[120px]">編輯：${escapeHtml(item.updatedBy)}</span>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-edit-itinerary").forEach((btn) => {
+        btn.addEventListener("click", () => openItineraryModal(btn.dataset.editId));
+      });
+    }
+
+    function openItineraryModal(editId = null) {
+      const form = document.getElementById("form-itinerary");
+      form.reset();
+      const delBtn = document.getElementById("btn-delete-itinerary-modal");
+
+      if (editId) {
+        const target = itineraryItems.find((it) => it.id === editId);
+        if (!target) return;
+        document.getElementById("modal-itinerary-title").textContent = "編輯行程";
+        document.getElementById("itin-id").value = target.id;
+        document.getElementById("itin-day").value = target.day || selectedDay;
+        document.getElementById("itin-time").value = target.time || "09:00";
+        document.getElementById("itin-title").value = target.title || "";
+        document.getElementById("itin-category").value = target.category || "景點";
+        document.getElementById("itin-map-query").value = target.mapQuery || "";
+        document.getElementById("itin-notes").value = target.notes || "";
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("modal-itinerary-title").textContent = "新增行程";
+        document.getElementById("itin-id").value = "";
+        document.getElementById("itin-day").value = selectedDay;
+        document.getElementById("itin-time").value = "10:00";
+        document.getElementById("itin-category").value = "景點";
+        delBtn.classList.add("hidden");
+      }
+      openModal("modal-itinerary");
+    }
+
+    document.getElementById("btn-add-itinerary").addEventListener("click", () => openItineraryModal(null));
+
+    document.getElementById("form-itinerary").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("itin-id").value;
+      const day = Number(document.getElementById("itin-day").value);
+      const payload = {
+        day,
+        time: document.getElementById("itin-time").value,
+        title: document.getElementById("itin-title").value.trim(),
+        category: document.getElementById("itin-category").value,
+        mapQuery: document.getElementById("itin-map-query").value.trim(),
+        notes: document.getElementById("itin-notes").value.trim(),
+        updatedBy: currentUser?.displayName || currentUser?.email?.split("@")[0] || "旅伴",
+        updatedAt: serverTimestamp(),
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "trips", "main", "itinerary", id), payload);
+          showToast("已更新行程並即時同步！");
+        } else {
+          await addDoc(collection(db, "trips", "main", "itinerary"), {
+            ...payload,
+            createdAt: serverTimestamp(),
+          });
+          showToast("已新增行程並即時同步！");
+        }
+        selectedDay = day;
+        window.closeModal("modal-itinerary");
+      } catch (err) {
+        console.error(err);
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("儲存失敗：" + err.message, true);
+      }
+    });
+
+    document.getElementById("btn-delete-itinerary-modal").addEventListener("click", async () => {
+      const id = document.getElementById("itin-id").value;
+      if (!id) return;
+      if (!confirm("確定要刪除這筆行程嗎？所有旅伴的畫面也會同步移除。")) return;
+      try {
+        await deleteDoc(doc(db, "trips", "main", "itinerary", id));
+        window.closeModal("modal-itinerary");
+        showToast("已刪除行程");
+      } catch (err) {
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("刪除失敗：" + err.message, true);
+      }
+    });
+
+    // 一鍵匯入預設九日行程
+    document.getElementById("btn-seed-itinerary").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-seed-itinerary");
+      btn.disabled = true;
+      btn.textContent = "正在匯入九日行程至雲端...";
+      try {
+        const batch = writeBatch(db);
+        const colRef = collection(db, "trips", "main", "itinerary");
+        const author = currentUser?.displayName || currentUser?.email?.split("@")[0] || "主辦人";
+        DEFAULT_ITINERARY.forEach((item, idx) => {
+          const newDocRef = doc(colRef);
+          batch.set(newDocRef, {
+            ...item,
+            order: idx,
+            updatedBy: author,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        });
+        await batch.commit();
+        showToast(`✨ 成功匯入 ${DEFAULT_ITINERARY.length} 筆 OKI '26 預設行程！`);
+      } catch (err) {
+        console.error("Seed error:", err);
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("匯入失敗：" + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ 一鍵匯入預設九日行程";
+      }
+    });
+
+    /* =========================================================================
+       🤝 TAB 3: 公用錢包 (trips/main/shared_wallet)
+       ========================================================================= */
+    function renderSharedWallet() {
+      let totalIncome = 0;
+      let totalExpense = 0;
+      sharedItems.forEach((item) => {
+        const amt = Number(item.amount) || 0;
+        if (item.type === "income") totalIncome += amt;
+        else totalExpense += amt;
+      });
+      const balance = totalIncome - totalExpense;
+
+      const balEl = document.getElementById("shared-balance-jpy");
+      balEl.textContent = formatJPY(balance);
+      balEl.className = `text-3xl font-extrabold tracking-tight mt-0.5 ${balance < 0 ? "text-rose-300" : "text-white"}`;
+      document.getElementById("shared-balance-twd").textContent = `≈ ${formatTWD(balance)}`;
+
+      document.getElementById("shared-income-jpy").textContent = formatJPY(totalIncome);
+      document.getElementById("shared-income-twd").textContent = `≈ ${formatTWD(totalIncome)}`;
+      document.getElementById("shared-expense-jpy").textContent = formatJPY(totalExpense);
+      document.getElementById("shared-expense-twd").textContent = `≈ ${formatTWD(totalExpense)}`;
+
+      const filtered = sharedItems.filter((item) => sharedFilter === "all" || item.type === sharedFilter);
+      const listEl = document.getElementById("shared-wallet-list");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-soft">
+            <div class="text-3xl mb-2">💴</div>
+            <p class="text-sm font-bold text-slate-700">尚無公費紀錄</p>
+            <p class="text-xs text-slate-400 mt-1">可先新增「公費入金」或紀錄共同分攤支出</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const isIncome = item.type === "income";
+        const dateStr = item.createdAt?.toDate
+          ? item.createdAt.toDate().toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+          : "剛剛";
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-soft border border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center text-lg ${
+                isIncome ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
+              }">
+                ${isIncome ? "💰" : "💸"}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-ocean-700">${escapeHtml(item.payer || "旅伴")}</span>
+                  <span>·</span>
+                  <span>${dateStr}</span>
+                </div>
+                ${item.note ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(item.note)}</p>` : ""}
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 flex items-center gap-2.5">
+              <div>
+                <div class="text-sm font-extrabold ${isIncome ? "text-emerald-600" : "text-rose-600"}">
+                  ${isIncome ? "+" : "-"}${formatJPY(item.amount)}
+                </div>
+                <div class="text-[10px] text-slate-400 font-semibold">${formatTWD(item.amount)}</div>
+              </div>
+              <button type="button" data-del-shared="${escapeHtml(item.id)}" class="btn-del-shared p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除紀錄">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-del-shared").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("確定要刪除此筆公費紀錄嗎？")) return;
+          try {
+            await deleteDoc(doc(db, "trips", "main", "shared_wallet", btn.dataset.delShared));
+            showToast("已刪除公費紀錄");
+          } catch (err) {
+            if (err.code === "permission-denied") triggerPermissionDenied();
+            else showToast("刪除失敗：" + err.message, true);
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll(".shared-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sharedFilter = btn.dataset.sharedFilter;
+        document.querySelectorAll(".shared-filter-btn").forEach((b) => {
+          const active = b.dataset.sharedFilter === sharedFilter;
+          b.className = `shared-filter-btn px-2.5 py-1 rounded-full text-xs font-bold transition ${
+            active ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"
+          }`;
+        });
+        renderSharedWallet();
+      });
+    });
+
+    function setSharedModalType(type) {
+      document.getElementById("shared-type").value = type;
+      document.querySelectorAll(".shared-type-btn").forEach((btn) => {
+        const active = btn.dataset.sharedType === type;
+        if (active) {
+          btn.className = `shared-type-btn py-2.5 rounded-xl text-xs font-extrabold text-white shadow-sm transition ${
+            type === "income" ? "bg-emerald-600" : "bg-rose-600"
+          }`;
+        } else {
+          btn.className = "shared-type-btn py-2.5 rounded-xl text-xs font-bold text-slate-600 transition";
+        }
+      });
+    }
+
+    document.querySelectorAll(".shared-type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setSharedModalType(btn.dataset.sharedType));
+    });
+
+    document.getElementById("btn-add-shared").addEventListener("click", () => {
+      document.getElementById("form-shared").reset();
+      setSharedModalType("expense");
+      document.getElementById("shared-payer").value = currentUser?.displayName || currentUser?.email?.split("@")[0] || "";
+      document.getElementById("shared-twd-preview").textContent = "約 NT$ 0";
+      openModal("modal-shared");
+    });
+
+    document.getElementById("shared-amount").addEventListener("input", (e) => {
+      const amt = parseFloat(e.target.value) || 0;
+      document.getElementById("shared-twd-preview").textContent = `約 ${formatTWD(amt)}`;
+    });
+
+    document.getElementById("form-shared").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("shared-amount").value);
+      if (!(amount > 0)) return;
+      try {
+        await addDoc(collection(db, "trips", "main", "shared_wallet"), {
+          type: document.getElementById("shared-type").value,
+          title: document.getElementById("shared-title").value.trim(),
+          amount,
+          payer: document.getElementById("shared-payer").value.trim(),
+          note: document.getElementById("shared-note").value.trim(),
+          uid: currentUser?.uid || "",
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp(),
+        });
+        window.closeModal("modal-shared");
+        showToast("已儲存公費紀錄！");
+      } catch (err) {
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("儲存失敗：" + err.message, true);
+      }
+    });
+
+    /* =========================================================================
+       🔒 TAB 4: 私人錢包 (private_wallets/{UID}/expenses)
+       ========================================================================= */
+    const PRIVATE_CAT_EMOJI = {
+      "伴手禮": "🎁",
+      "餐飲": "🍜",
+      "購物": "🛍️",
+      "交通門票": "🎟️",
+      "其他": "📌",
+    };
+
+    function renderPrivateWallet() {
+      let total = 0;
+      const catTotals = {};
+      privateItems.forEach((item) => {
+        const amt = Number(item.amount) || 0;
+        total += amt;
+        const cat = item.category || "其他";
+        catTotals[cat] = (catTotals[cat] || 0) + amt;
+      });
+
+      document.getElementById("private-total-jpy").textContent = formatJPY(total);
+      document.getElementById("private-total-twd").textContent = `≈ ${formatTWD(total)}`;
+
+      const summaryEl = document.getElementById("private-category-summary");
+      const entries = Object.entries(catTotals);
+      summaryEl.innerHTML = entries.length
+        ? entries.map(([cat, amt]) => `
+            <span class="shrink-0 px-2.5 py-1 rounded-xl bg-white/15 font-semibold">
+              ${PRIVATE_CAT_EMOJI[cat] || "📌"} ${escapeHtml(cat)} ${formatJPY(amt)}
+            </span>
+          `).join("")
+        : `<span class="text-rose-100/80">尚無私人消費分類統計</span>`;
+
+      const filtered = privateItems.filter((item) => privateFilter === "all" || item.category === privateFilter);
+      const listEl = document.getElementById("private-wallet-list");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-soft">
+            <div class="text-3xl mb-2">🛍️</div>
+            <p class="text-sm font-bold text-slate-700">還沒有私人記帳紀錄</p>
+            <p class="text-xs text-slate-400 mt-1">買伴手禮、扭蛋或個人血拼就記在這裡，旅伴完全看不到！</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const emoji = PRIVATE_CAT_EMOJI[item.category] || "📌";
+        const dateStr = item.createdAt?.toDate
+          ? item.createdAt.toDate().toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+          : "剛剛";
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-soft border border-slate-100 flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-10 h-10 shrink-0 rounded-2xl bg-rose-50 flex items-center justify-center text-lg">
+                ${emoji}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(item.category || "其他")}</span>
+                  <span>${dateStr}</span>
+                </div>
+                ${item.note ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(item.note)}</p>` : ""}
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 flex items-center gap-2.5">
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">${formatJPY(item.amount)}</div>
+                <div class="text-[10px] text-slate-400 font-semibold">${formatTWD(item.amount)}</div>
+              </div>
+              <button type="button" data-del-private="${escapeHtml(item.id)}" class="btn-del-private p-1.5 rounded-xl text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition" title="刪除紀錄">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-del-private").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("確定要刪除此筆私人記帳嗎？")) return;
+          try {
+            await deleteDoc(doc(db, "private_wallets", currentUser.uid, "expenses", btn.dataset.delPrivate));
+            showToast("已刪除私人紀錄");
+          } catch (err) {
+            showToast("刪除失敗：" + err.message, true);
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll(".private-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        privateFilter = btn.dataset.privateFilter;
+        document.querySelectorAll(".private-filter-btn").forEach((b) => {
+          const active = b.dataset.privateFilter === privateFilter;
+          b.className = `private-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+            active ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"
+          }`;
+        });
+        renderPrivateWallet();
+      });
+    });
+
+    document.getElementById("btn-add-private").addEventListener("click", () => {
+      document.getElementById("form-private").reset();
+      document.getElementById("private-twd-preview").textContent = "約 NT$ 0";
+      openModal("modal-private");
+    });
+
+    document.getElementById("private-amount").addEventListener("input", (e) => {
+      const amt = parseFloat(e.target.value) || 0;
+      document.getElementById("private-twd-preview").textContent = `約 ${formatTWD(amt)}`;
+    });
+
+    document.getElementById("form-private").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const amount = parseFloat(document.getElementById("private-amount").value);
+      if (!(amount > 0)) return;
+      try {
+        await addDoc(collection(db, "private_wallets", currentUser.uid, "expenses"), {
+          category: document.getElementById("private-category").value,
+          title: document.getElementById("private-title").value.trim(),
+          amount,
+          note: document.getElementById("private-note").value.trim(),
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp(),
+        });
+        window.closeModal("modal-private");
+        showToast("已儲存至私人錢包 🔒");
+      } catch (err) {
+        showToast("儲存失敗：" + err.message, true);
+      }
+    });
+
+    /* =========================================================================
+       🧳 TAB 5: 備案名單與個人打包清單 (localStorage)
+       ========================================================================= */
+    function renderBackupsAndChecklist() {
+      // 1) 美食與必買口袋名單
+      document.getElementById("more-panel-food").innerHTML = FOOD_AND_SHOPPING_BACKUPS.map((section) => `
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(section.group)}</h3>
+          <div class="space-y-2">
+            ${section.items.map((item) => `
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
+                  <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>
+                </div>
+                <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                  🗺️ 地圖
+                </a>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      // 2) 雨天備案
+      document.getElementById("more-panel-rainy").innerHTML = `
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">☔ 沖繩雨天室內備案精選</h3>
+            <span class="text-[11px] text-slate-400">全島南中北</span>
+          </div>
+          <div class="space-y-2.5">
+            ${RAINY_BACKUPS.map((item) => `
+              <div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">${escapeHtml(item.area)}</span>
+                  <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-ocean-700 hover:underline">
+                    🗺️ Google Maps →
+                  </a>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      // 3) 個人打包清單
+      renderChecklist();
+    }
+
+    // 子分頁切換
+    document.querySelectorAll(".more-sub-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sub = btn.dataset.moreSub;
+        document.querySelectorAll(".more-sub-btn").forEach((b) => {
+          const active = b.dataset.moreSub === sub;
+          b.className = `more-sub-btn py-2 rounded-xl text-xs transition ${
+            active ? "font-extrabold bg-white text-slate-900 shadow-sm" : "font-bold text-slate-600"
+          }`;
+        });
+        ["food", "rainy", "checklist"].forEach((key) => {
+          document.getElementById(`more-panel-${key}`).classList.toggle("hidden", key !== sub);
+        });
+      });
+    });
+
+    // 讀取 / 儲存打包清單至 localStorage
+    function loadChecklistState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CHECKLIST_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        checked: {},
+        customItems: [],
+      };
+    }
+
+    function saveChecklistState(state) {
+      localStorage.setItem(STORAGE_CHECKLIST_KEY, JSON.stringify(state));
+    }
+
+    function renderChecklist() {
+      const state = loadChecklistState();
+      const allItems = [
+        ...DEFAULT_CHECKLIST,
+        ...state.customItems.map((c) => ({ id: c.id, group: "✨ 個人自訂項目", text: c.text, custom: true })),
+      ];
+
+      const total = allItems.length;
+      const done = allItems.filter((it) => state.checked[it.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("checklist-progress-text").textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById("checklist-progress-bar").style.width = `${pct}%`;
+
+      // 依群組分組渲染
+      const groups = {};
+      allItems.forEach((it) => {
+        if (!groups[it.group]) groups[it.group] = [];
+        groups[it.group].push(it);
+      });
+
+      const container = document.getElementById("checklist-container");
+      container.innerHTML = Object.entries(groups).map(([groupName, items]) => `
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2">
+          <h4 class="text-xs font-extrabold text-slate-800">${escapeHtml(groupName)}</h4>
+          <div class="space-y-1.5">
+            ${items.map((it) => {
+              const isChecked = !!state.checked[it.id];
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${
+                  isChecked ? "bg-ocean-50/50 border-ocean-200/70" : "bg-slate-50/70 border-slate-200/60"
+                }">
+                  <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+                    <input type="checkbox" data-check-id="${escapeHtml(it.id)}" ${isChecked ? "checked" : ""} class="checklist-checkbox w-4 h-4 rounded accent-ocean-600 shrink-0" />
+                    <span class="text-xs font-medium leading-snug ${isChecked ? "line-through text-slate-400" : "text-slate-700"}">${escapeHtml(it.text)}</span>
+                  </label>
+                  ${it.custom ? `<button type="button" data-del-custom="${escapeHtml(it.id)}" class="btn-del-custom text-xs text-slate-400 hover:text-rose-600 px-1.5">✕</button>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".checklist-checkbox").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const st = loadChecklistState();
+          st.checked[cb.dataset.checkId] = cb.checked;
+          saveChecklistState(st);
+          renderChecklist();
+        });
+      });
+
+      container.querySelectorAll(".btn-del-custom").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = loadChecklistState();
+          st.customItems = st.customItems.filter((c) => c.id !== btn.dataset.delCustom);
+          delete st.checked[btn.dataset.delCustom];
+          saveChecklistState(st);
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById("form-add-checklist").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("input-new-checklist");
+      const text = input.value.trim();
+      if (!text) return;
+      const st = loadChecklistState();
+      st.customItems.push({ id: "custom-" + Date.now(), text });
+      saveChecklistState(st);
+      input.value = "";
+      renderChecklist();
+      showToast("已加入個人打包清單");
+    });
+
+    document.getElementById("btn-reset-checklist").addEventListener("click", () => {
+      if (!confirm("確定要清除所有已勾選的打包狀態嗎？")) return;
+      const st = loadChecklistState();
+      st.checked = {};
+      saveChecklistState(st);
+      renderChecklist();
+      showToast("已重置勾選狀態");
+    });
+  </script>
+</body>
+</html>
