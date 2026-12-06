@@ -30,10 +30,10 @@
     };
   </script>
 
-  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans TC -->
+  <!-- Google Fonts: Fredoka (可愛圓潤英數) + Huninn (台灣開源粉圓體) + Zen Maru Gothic (日系圓體備援) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Huninn&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -42,7 +42,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"Fredoka"', '"Huninn"', '"Zen Maru Gothic"', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             ocean: {
@@ -288,12 +288,12 @@
           </div>
         </div>
 
-        <!-- 即時天氣卡片 (Open-Meteo API) -->
+        <!-- 即時天氣與 7 日預報卡片 (Open-Meteo API) -->
         <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <span class="text-base">🌤️</span>
-              <h2 class="text-sm font-extrabold text-slate-900">沖繩即時天氣</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">沖繩天氣＆7日預覽</h2>
             </div>
             <div class="flex items-center gap-1">
               <button type="button" data-city="naha" class="weather-city-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-ocean-600 text-white transition">那霸</button>
@@ -327,6 +327,17 @@
               <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/80 text-sky-700 font-semibold text-[11px] border border-sky-100">
                 💧 降雨 <span id="weather-rain">--</span>%
               </div>
+            </div>
+          </div>
+
+          <!-- 未來 7 天天氣預覽 -->
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-slate-500">📅 未來 7 天預覽（左右滑動）</span>
+              <span class="text-[10px] text-slate-400">最高 / 最低溫</span>
+            </div>
+            <div id="weather-forecast-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <div class="text-xs text-slate-400 py-2">正在載入未來 7 天天氣預報...</div>
             </div>
           </div>
         </div>
@@ -528,6 +539,18 @@
             </a>
           </div>
         </div>
+
+        <!-- 快捷入口：日本旅遊 TIPs -->
+        <button id="btn-jump-tips" type="button" class="w-full text-left bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100/80 hover:to-orange-100/80 active:scale-[0.99] rounded-3xl p-4 shadow-soft border border-amber-200/70 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">💡</div>
+            <div>
+              <h3 class="text-sm font-extrabold text-amber-950">沖繩旅遊 TIPs 必看指南</h3>
+              <p class="text-[11px] text-amber-800/80 mt-0.5">退稅新制・右駕注意事項・日本文化與默契</p>
+            </div>
+          </div>
+          <span class="text-amber-700 font-extrabold text-sm shrink-0">查看 →</span>
+        </button>
       </section>
 
       <!-- ==================== TAB 2: 每日行程與即時編輯 (Itinerary) ==================== -->
@@ -657,13 +680,25 @@
         <div id="private-wallet-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- ==================== TAB 5: 備案名單與打包清單 (Backups & Checklist) ==================== -->
+      <!-- ==================== TAB 5: 備案名單、旅遊TIPs與打包清單 ==================== -->
       <section id="tab-more" class="tab-panel hidden space-y-4 animate-fade-in">
-        <!-- 子分頁切換 -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/70 rounded-2xl">
-          <button type="button" data-more-sub="food" class="more-sub-btn py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">🍡 美食＆必買</button>
-          <button type="button" data-more-sub="rainy" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">☔ 雨天備案</button>
-          <button type="button" data-more-sub="checklist" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">🧳 打包清單</button>
+        <!-- 子分頁切換 (4 頁) -->
+        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/70 rounded-2xl">
+          <button type="button" data-more-sub="food" class="more-sub-btn py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">🍡 美食</button>
+          <button type="button" data-more-sub="rainy" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">☔ 雨備</button>
+          <button type="button" data-more-sub="tips" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">💡 TIPs</button>
+          <button type="button" data-more-sub="checklist" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">🧳 打包</button>
+        </div>
+
+        <!-- 備案新增操作列（在美食／雨備分頁顯示） -->
+        <div id="backup-action-bar" class="flex items-center justify-between bg-white rounded-2xl px-4 py-3 border border-slate-100 shadow-soft">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">共享備案口袋名單</div>
+            <div class="text-[11px] text-slate-400">自由新增名單，隨時一鍵加入行程！</div>
+          </div>
+          <button id="btn-add-backup" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+            <span>＋ 新增備案</span>
+          </button>
         </div>
 
         <!-- 子分頁 A：國際通 Tips & 口袋美食 -->
@@ -672,7 +707,10 @@
         <!-- 子分頁 B：雨天備案 -->
         <div id="more-panel-rainy" class="hidden space-y-3"></div>
 
-        <!-- 子分頁 C：個人打包清單 (localStorage) -->
+        <!-- 子分頁 C：沖繩＆日本旅遊 TIPs -->
+        <div id="more-panel-tips" class="hidden space-y-3"></div>
+
+        <!-- 子分頁 D：個人打包清單 (localStorage) -->
         <div id="more-panel-checklist" class="hidden space-y-3">
           <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
             <div class="flex items-center justify-between mb-2">
@@ -931,6 +969,50 @@
 
         <button type="submit" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/20 transition">
           儲存至私人錢包
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: 新增備案名單 ==================== -->
+  <div id="modal-backup" onclick="if(event.target===this) closeModal('modal-backup')" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">新增共享備案名單 ✨</h3>
+        <button type="button" onclick="closeModal('modal-backup')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="form-backup" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">備案類型</label>
+          <select id="backup-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500">
+            <option value="food">🍡 美食＆必買口袋名單</option>
+            <option value="rainy">☔ 雨天／室內備案景點</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">地點／店家名稱 *</label>
+          <input id="backup-name" type="text" required placeholder="例如：暖暮拉麵 那霸牧志店 / Blue Seal 冰淇淋" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">區域／小標籤（選填）</label>
+          <input id="backup-area" type="text" placeholder="例如：那霸・國際通 / 北谷 / 名護" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Google Maps 搜尋關鍵字（選填，留空則自動用地名）</label>
+          <input id="backup-query" type="text" placeholder="例如：暖暮 牧志店 沖縄" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">推薦理由／備註</label>
+          <textarea id="backup-desc" rows="2" placeholder="營業時間、必點招牌、停車資訊..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md shadow-ocean-600/20 transition">
+          儲存備案並同步給旅伴
         </button>
       </form>
     </div>
@@ -1211,8 +1293,59 @@
     let itineraryItems = [];
     let sharedItems = [];
     let privateItems = [];
+    let customBackups = [];
+    let activeMoreSub = "food";
+    let addedFromBackupFlow = false;
     let unsubscribers = [];
     let isDenied = false;
+
+    // 旅遊 TIPs 指南（退稅、自駕、文化默契、12 月沖繩提醒）
+    const TRAVEL_TIPS = [
+      {
+        title: "🛍️ 日本退稅方式與注意事項（含 2026 新制提醒）",
+        open: true,
+        items: [
+          "單日同一家免稅店消費滿 ¥5,000（未稅）即可辦理退稅，結帳務必出示【護照正本】（手機照片或影本皆不接受）。",
+          "藥妝、零食、保養品等消耗品若裝入專用密封免稅袋，在離開日本前【不可拆封】，請保持密封直到出境。",
+          "2026 年 11 月起日本推動「先含稅結帳、離境於機場查驗後退稅」新制，請依各店家現場公告流程辦理，回程務必提早抵那霸機場預留退稅／查驗時間。",
+          "超過 100ml 的液體、凝膠、防曬乳或酒類免稅品，務必放進【託運行李】不可手提上機。",
+          "藥妝店、唐吉訶德、Aeon Rycom 的 KOJIMA×Bic Camera 常可疊加「免稅 10% + 優惠券」，結帳前先找好折價券條碼。"
+        ],
+      },
+      {
+        title: "🚗 沖繩右駕自駕注意事項（12/18–22 適用）",
+        open: true,
+        items: [
+          "取車必備三寶：【台灣駕照正本 ＋ 駕照日文譯本 ＋ 護照正本】，缺一不可。",
+          "右駕順口溜：「左轉轉小彎、右轉轉大彎」、「方向燈在方向盤右側、雨刷在左側」（轉彎前常不小心開到雨刷很正常！）。",
+          "看到紅色倒三角【止まれ】停止線標誌，務必「車輪完全靜止 3 秒」確認左右來車再起步，警察很常抓未停再開。",
+          "沖繩柏油路含珊瑚礁石灰岩成分，下雨天路面特別濕滑，請務必拉長車距、切勿急煞急轉。",
+          "平日上下班尖峰（07:30–09:00 / 17:30–19:00）留意那霸市區「バス専用（公車專用道）」，看到地上紅線或專用標示請提前變換車道。",
+          "嚴禁違規路邊臨停，請停入 Coin Parking（投幣式停車場）；還車前請加滿油並保留加油收據，一般小客車加【紅色油槍「レギュラー (Regular)」】。",
+          "若發生任何擦撞（即使只是輕微刮傷），請務必立即報警 110 取得事故證明並聯繫 TrustGo，否則保險將不予理賠。"
+        ],
+      },
+      {
+        title: "🇯🇵 日本文化與旅遊默契",
+        open: false,
+        items: [
+          "搭乘單軌電車或巴士時，手機請切換靜音模式、不在車廂內通話，談話也盡量放輕音量。",
+          "日本習慣「不邊走邊吃」，在國際通或市場買小吃後請在攤位旁或指定座位區吃完再離開；一般餐廳通常一人需點一份主餐。",
+          "日本無小費文化（已事先預約小費券的 Churasun 6 舞孃秀除外）；結帳時請把現金或信用卡放在櫃檯「零錢托盤」上，不要直接塞進店員手中。",
+          "街頭與景點幾乎沒有垃圾桶，建議隨身帶一個小塑膠袋裝垃圾，帶回超商或飯店分類丟棄（可燃／寶特瓶／鋁罐）。",
+          "參拜神社（波上宮、普天滿宮、沖宮）時，走參道兩側把正中央留給神明；本殿正前方勿直接拍攝神明祭壇；小店內拍照前建議先禮貌詢問。"
+        ],
+      },
+      {
+        title: "🌺 12 月沖繩氣候＆玩水小提醒",
+        open: false,
+        items: [
+          "12 月沖繩平均氣溫約 16–22°C，建議採「短袖／薄長袖＋防風外套」洋蔥式穿搭，室內暖氣強、海邊（殘波岬、古宇利島、美國村夜間煙火）風較大。",
+          "12/19 鯨鯊共游搭船海風偏冷，記得多帶乾毛巾與防風保暖外套；容易暈船者務必在出發前 30 分鐘先吃暈船藥。",
+          "大型商場支援刷卡／行動支付，但神社御守、御城印、泊港漁市場、屋台村與路邊停車場常只收現金，請備妥 ¥1,000 紙鈔與 ¥100 硬幣。"
+        ],
+      },
+    ];
 
     /* =========================================================================
        🛠️ 工具函式
@@ -1287,6 +1420,7 @@
       itineraryItems = [];
       sharedItems = [];
       privateItems = [];
+      customBackups = [];
       if (currentUser) {
         document.getElementById("denied-email").textContent = currentUser.email || "(無 Email)";
         const uidBtn = document.getElementById("btn-copy-uid");
@@ -1334,6 +1468,7 @@
       itineraryItems = [];
       sharedItems = [];
       privateItems = [];
+      customBackups = [];
       isDenied = false;
       try {
         await signOut(auth);
@@ -1364,6 +1499,7 @@
           itineraryItems = [];
           sharedItems = [];
           privateItems = [];
+          customBackups = [];
           showScreen("screen-login");
           return;
         }
@@ -1474,7 +1610,27 @@
         }
       );
 
-      unsubscribers.push(unsubItinerary, unsubShared, unsubPrivate);
+      // 4) 共享備案清單即時監聽：trips/main/backups
+      const unsubBackups = onSnapshot(
+        collection(db, "trips", "main", "backups"),
+        (snapshot) => {
+          customBackups = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          customBackups.sort((a, b) => {
+            const msA = a.createdAt?.toMillis?.() || a.createdAtMs || 0;
+            const msB = b.createdAt?.toMillis?.() || b.createdAtMs || 0;
+            return msB - msA;
+          });
+          renderBackupsLists();
+        },
+        (error) => {
+          console.error("Backups listener error:", error);
+          if (error.code === "permission-denied") {
+            triggerPermissionDenied();
+          }
+        }
+      );
+
+      unsubscribers.push(unsubItinerary, unsubShared, unsubPrivate, unsubBackups);
     }
 
     /* =========================================================================
@@ -1496,6 +1652,11 @@
 
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btn-jump-tips").addEventListener("click", () => {
+      switchTab("more");
+      switchMoreSub("tips");
     });
 
     /* =========================================================================
@@ -1565,7 +1726,7 @@
 
       document.getElementById("weather-desc").textContent = "更新中...";
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("Weather HTTP " + res.status);
         const data = await res.json();
@@ -1585,10 +1746,49 @@
 
         const nowTime = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
         document.getElementById("weather-updated").textContent = `${city.name}即時氣溫・${nowTime} 更新`;
+
+        // 渲染未來 7 天天氣預覽
+        const forecastEl = document.getElementById("weather-forecast-list");
+        const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
+        const startMs = new Date(`${TRIP_START_DATE}T00:00:00`).getTime();
+        const endMs = new Date(`${TRIP_END_DATE}T00:00:00`).getTime();
+
+        forecastEl.innerHTML = (data.daily.time || []).map((dateStr, idx) => {
+          const d = new Date(`${dateStr}T00:00:00`);
+          const dMs = d.getTime();
+          const mmdd = `${d.getMonth() + 1}/${d.getDate()}`;
+          const weekday = weekNames[d.getDay()];
+          const label = idx === 0 ? "今天" : idx === 1 ? "明天" : `${mmdd}(${weekday})`;
+          const isTripDay = dMs >= startMs && dMs <= endMs;
+          const tripDayNum = isTripDay ? Math.round((dMs - startMs) / 86400000) + 1 : null;
+          const dayWmo = parseWeatherCode(data.daily.weather_code?.[idx]);
+          const dayMax = Math.round(data.daily.temperature_2m_max[idx]);
+          const dayMin = Math.round(data.daily.temperature_2m_min[idx]);
+          const dayRain = data.daily.precipitation_probability_max?.[idx] ?? 0;
+
+          return `
+            <div class="shrink-0 w-[76px] rounded-2xl p-2.5 text-center border transition ${
+              isTripDay
+                ? "bg-ocean-50/80 border-ocean-300 shadow-xs"
+                : idx === 0
+                  ? "bg-sky-50/70 border-sky-200"
+                  : "bg-slate-50 border-slate-200/70"
+            }">
+              <div class="text-[11px] font-extrabold ${isTripDay ? "text-ocean-800" : "text-slate-700"}">${label}</div>
+              ${tripDayNum ? `<div class="mt-0.5 inline-block px-1.5 py-0.2 rounded-full bg-ocean-600 text-white text-[9px] font-bold">D${tripDayNum}</div>` : `<div class="text-[9px] text-slate-400 mt-0.5">${idx <= 1 ? mmdd : "&nbsp;"}</div>`}
+              <div class="text-xl my-1 leading-none">${dayWmo.icon}</div>
+              <div class="text-[10px] font-bold text-sky-700">💧${dayRain}%</div>
+              <div class="text-[11px] font-extrabold mt-0.5">
+                <span class="text-rose-500">${dayMax}°</span><span class="text-slate-300">/</span><span class="text-sky-600">${dayMin}°</span>
+              </div>
+            </div>
+          `;
+        }).join("");
       } catch (err) {
         console.error("Open-Meteo error:", err);
         document.getElementById("weather-icon").textContent = "📡";
         document.getElementById("weather-desc").textContent = "暫時無法取得天氣";
+        document.getElementById("weather-forecast-list").innerHTML = `<div class="text-xs text-slate-400 py-2">暫時無法取得未來 7 天預報</div>`;
       }
     }
 
@@ -1805,12 +2005,13 @@
       });
     }
 
-    function openItineraryModal(editId = null) {
+    function openItineraryModal(editId = null, prefill = null) {
       const form = document.getElementById("form-itinerary");
       form.reset();
       const delBtn = document.getElementById("btn-delete-itinerary-modal");
 
       if (editId) {
+        addedFromBackupFlow = false;
         const target = itineraryItems.find((it) => it.id === editId);
         if (!target) return;
         document.getElementById("modal-itinerary-title").textContent = "編輯行程";
@@ -1822,7 +2023,19 @@
         document.getElementById("itin-map-query").value = target.mapQuery || "";
         document.getElementById("itin-notes").value = target.notes || "";
         delBtn.classList.remove("hidden");
+      } else if (prefill) {
+        addedFromBackupFlow = true;
+        document.getElementById("modal-itinerary-title").textContent = "從備案加入行程 ✨";
+        document.getElementById("itin-id").value = "";
+        document.getElementById("itin-day").value = selectedDay;
+        document.getElementById("itin-time").value = prefill.category === "美食" ? "12:00" : "14:00";
+        document.getElementById("itin-title").value = prefill.title || "";
+        document.getElementById("itin-category").value = prefill.category || "景點";
+        document.getElementById("itin-map-query").value = prefill.mapQuery || "";
+        document.getElementById("itin-notes").value = prefill.notes || "";
+        delBtn.classList.add("hidden");
       } else {
+        addedFromBackupFlow = false;
         document.getElementById("modal-itinerary-title").textContent = "新增行程";
         document.getElementById("itin-id").value = "";
         document.getElementById("itin-day").value = selectedDay;
@@ -1859,10 +2072,16 @@
             ...payload,
             createdAt: serverTimestamp(),
           });
-          showToast("已新增行程並即時同步！");
+          showToast(`已加入 Day ${day} 行程並即時同步！`);
         }
         selectedDay = day;
+        renderDayTabs();
+        renderItinerary();
         window.closeModal("modal-itinerary");
+        if (addedFromBackupFlow) {
+          addedFromBackupFlow = false;
+          switchTab("itinerary");
+        }
       } catch (err) {
         console.error(err);
         if (err.code === "permission-denied") triggerPermissionDenied();
@@ -2217,31 +2436,140 @@
     });
 
     /* =========================================================================
-       🧳 TAB 5: 備案名單與個人打包清單 (localStorage)
+       🧳 TAB 5: 備案名單、旅遊 TIPs 與個人打包清單
        ========================================================================= */
-    function renderBackupsAndChecklist() {
-      // 1) 美食與必買口袋名單
-      document.getElementById("more-panel-food").innerHTML = FOOD_AND_SHOPPING_BACKUPS.map((section) => `
-        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
-          <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(section.group)}</h3>
-          <div class="space-y-2">
-            ${section.items.map((item) => `
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
-                  <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>
-                </div>
-                <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
-                  🗺️ 地圖
-                </a>
-              </div>
-            `).join("")}
+    function renderBackupsLists() {
+      const foodCustom = customBackups.filter((b) => b.type === "food");
+      const rainyCustom = customBackups.filter((b) => b.type === "rainy");
+
+      const foodCustomHtml = foodCustom.length
+        ? `
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-ocean-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-ocean-800">✨ 旅伴新增的美食＆必買備案</h3>
+              <span class="text-[11px] font-bold text-ocean-600">${foodCustom.length} 筆</span>
+            </div>
+            <div class="space-y-2">
+              ${foodCustom.map((item) => {
+                const mapQuery = item.query?.trim() || `${item.name} 沖縄`;
+                return `
+                  <div class="p-3 rounded-2xl bg-ocean-50/50 border border-ocean-100 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${item.area ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-ocean-100 text-ocean-800">${escapeHtml(item.area)}</span>` : ""}
+                          <span class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
+                        </div>
+                        ${item.desc ? `<p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>` : ""}
+                        ${item.addedBy ? `<p class="text-[10px] text-slate-400 mt-0.5">新增：${escapeHtml(item.addedBy)}</p>` : ""}
+                      </div>
+                      <button type="button" data-del-backup="${escapeHtml(item.id)}" class="btn-del-backup shrink-0 text-xs text-slate-300 hover:text-rose-600 px-1.5 py-0.5 rounded-lg transition" title="刪除備案">✕</button>
+                    </div>
+                    <div class="flex items-center gap-2 pt-0.5">
+                      <a href="${buildMapsUrl(mapQuery)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                        🗺️ 地圖
+                      </a>
+                      <button type="button"
+                        data-add-title="${escapeHtml(item.name)}"
+                        data-add-cat="美食"
+                        data-add-query="${escapeHtml(mapQuery)}"
+                        data-add-notes="${escapeHtml(item.desc || "")}"
+                        class="btn-backup-to-itin px-2.5 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-[11px] font-bold transition">
+                        ➕ 加入行程
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
           </div>
-        </div>
-      `).join("");
+        `
+        : "";
+
+      // 1) 美食與必買口袋名單
+      document.getElementById("more-panel-food").innerHTML =
+        foodCustomHtml +
+        FOOD_AND_SHOPPING_BACKUPS.map((section) => {
+          const isShoppingGroup = section.group.includes("小店");
+          const defaultCat = isShoppingGroup ? "購物" : "美食";
+          return `
+            <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
+              <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(section.group)}</h3>
+              <div class="space-y-2">
+                ${section.items.map((item) => `
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
+                      <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                        🗺️ 地圖
+                      </a>
+                      <button type="button"
+                        data-add-title="${escapeHtml(item.name)}"
+                        data-add-cat="${defaultCat}"
+                        data-add-query="${escapeHtml(item.query)}"
+                        data-add-notes="${escapeHtml(item.desc)}"
+                        class="btn-backup-to-itin px-2.5 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-[11px] font-bold transition">
+                        ➕ 加入行程
+                      </button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      const rainyCustomHtml = rainyCustom.length
+        ? `
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-sky-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-sky-900">✨ 旅伴新增的雨天／室內備案</h3>
+              <span class="text-[11px] font-bold text-sky-600">${rainyCustom.length} 筆</span>
+            </div>
+            <div class="space-y-2.5">
+              ${rainyCustom.map((item) => {
+                const mapQuery = item.query?.trim() || `${item.name} 沖縄`;
+                return `
+                  <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${item.area ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">${escapeHtml(item.area)}</span>` : ""}
+                          <span class="text-sm font-extrabold text-slate-900">${escapeHtml(item.name)}</span>
+                        </div>
+                        ${item.desc ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>` : ""}
+                        ${item.addedBy ? `<p class="text-[10px] text-slate-400 mt-0.5">新增：${escapeHtml(item.addedBy)}</p>` : ""}
+                      </div>
+                      <button type="button" data-del-backup="${escapeHtml(item.id)}" class="btn-del-backup shrink-0 text-xs text-slate-300 hover:text-rose-600 px-1.5 py-0.5 rounded-lg transition" title="刪除備案">✕</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <a href="${buildMapsUrl(mapQuery)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                        🗺️ 地圖
+                      </a>
+                      <button type="button"
+                        data-add-title="${escapeHtml(item.name)}"
+                        data-add-cat="景點"
+                        data-add-query="${escapeHtml(mapQuery)}"
+                        data-add-notes="${escapeHtml(item.desc || "")}"
+                        class="btn-backup-to-itin px-2.5 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-[11px] font-bold transition">
+                        ➕ 加入行程
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `
+        : "";
 
       // 2) 雨天備案
-      document.getElementById("more-panel-rainy").innerHTML = `
+      document.getElementById("more-panel-rainy").innerHTML =
+        rainyCustomHtml +
+        `
         <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-slate-900">☔ 沖繩雨天室內備案精選</h3>
@@ -2249,39 +2577,131 @@
           </div>
           <div class="space-y-2.5">
             ${RAINY_BACKUPS.map((item) => `
-              <div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-1.5">
+              <div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">${escapeHtml(item.area)}</span>
-                  <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-ocean-700 hover:underline">
-                    🗺️ Google Maps →
-                  </a>
                 </div>
                 <div class="text-sm font-extrabold text-slate-900">${escapeHtml(item.name)}</div>
                 <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
+                <div class="flex items-center gap-2 pt-0.5">
+                  <a href="${buildMapsUrl(item.query)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                    🗺️ 地圖
+                  </a>
+                  <button type="button"
+                    data-add-title="${escapeHtml(item.name)}"
+                    data-add-cat="景點"
+                    data-add-query="${escapeHtml(item.query)}"
+                    data-add-notes="${escapeHtml(item.desc)}"
+                    class="btn-backup-to-itin px-2.5 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-[11px] font-bold transition">
+                    ➕ 加入行程
+                  </button>
+                </div>
               </div>
             `).join("")}
           </div>
         </div>
       `;
 
-      // 3) 個人打包清單
+      // 綁定所有「➕ 加入行程」與「刪除備案」按鈕
+      document.querySelectorAll(".btn-backup-to-itin").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openItineraryModal(null, {
+            title: btn.dataset.addTitle,
+            category: btn.dataset.addCat,
+            mapQuery: btn.dataset.addQuery,
+            notes: btn.dataset.addNotes,
+          });
+        });
+      });
+
+      document.querySelectorAll(".btn-del-backup").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("確定要刪除這筆共享備案嗎？")) return;
+          try {
+            await deleteDoc(doc(db, "trips", "main", "backups", btn.dataset.delBackup));
+            showToast("已刪除備案");
+          } catch (err) {
+            if (err.code === "permission-denied") triggerPermissionDenied();
+            else showToast("刪除失敗：" + err.message, true);
+          }
+        });
+      });
+    }
+
+    function renderTravelTips() {
+      document.getElementById("more-panel-tips").innerHTML = TRAVEL_TIPS.map((section) => `
+        <details ${section.open ? "open" : ""} class="group bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(section.title)}</h3>
+            <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <ul class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+            ${section.items.map((line) => `
+              <li class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                <span class="text-ocean-500 font-bold mt-0.5 shrink-0">•</span>
+                <span>${escapeHtml(line)}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </details>
+      `).join("");
+    }
+
+    function renderBackupsAndChecklist() {
+      renderBackupsLists();
+      renderTravelTips();
       renderChecklist();
+    }
+
+    function switchMoreSub(sub) {
+      activeMoreSub = sub;
+      document.querySelectorAll(".more-sub-btn").forEach((b) => {
+        const active = b.dataset.moreSub === sub;
+        b.className = `more-sub-btn py-2 rounded-xl text-xs transition ${
+          active ? "font-extrabold bg-white text-slate-900 shadow-sm" : "font-bold text-slate-600"
+        }`;
+      });
+      ["food", "rainy", "tips", "checklist"].forEach((key) => {
+        document.getElementById(`more-panel-${key}`).classList.toggle("hidden", key !== sub);
+      });
+      document.getElementById("backup-action-bar").classList.toggle("hidden", sub !== "food" && sub !== "rainy");
     }
 
     // 子分頁切換
     document.querySelectorAll(".more-sub-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const sub = btn.dataset.moreSub;
-        document.querySelectorAll(".more-sub-btn").forEach((b) => {
-          const active = b.dataset.moreSub === sub;
-          b.className = `more-sub-btn py-2 rounded-xl text-xs transition ${
-            active ? "font-extrabold bg-white text-slate-900 shadow-sm" : "font-bold text-slate-600"
-          }`;
+      btn.addEventListener("click", () => switchMoreSub(btn.dataset.moreSub));
+    });
+
+    // 新增共享備案彈窗
+    document.getElementById("btn-add-backup").addEventListener("click", () => {
+      document.getElementById("form-backup").reset();
+      document.getElementById("backup-type").value = activeMoreSub === "rainy" ? "rainy" : "food";
+      openModal("modal-backup");
+    });
+
+    document.getElementById("form-backup").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("backup-name").value.trim();
+      if (!name) return;
+      try {
+        await addDoc(collection(db, "trips", "main", "backups"), {
+          type: document.getElementById("backup-type").value,
+          name,
+          area: document.getElementById("backup-area").value.trim(),
+          query: document.getElementById("backup-query").value.trim(),
+          desc: document.getElementById("backup-desc").value.trim(),
+          addedBy: currentUser?.displayName || currentUser?.email?.split("@")[0] || "旅伴",
+          createdAtMs: Date.now(),
+          createdAt: serverTimestamp(),
         });
-        ["food", "rainy", "checklist"].forEach((key) => {
-          document.getElementById(`more-panel-${key}`).classList.toggle("hidden", key !== sub);
-        });
-      });
+        const addedType = document.getElementById("backup-type").value;
+        window.closeModal("modal-backup");
+        switchMoreSub(addedType);
+        showToast("已新增備案並即時同步！");
+      } catch (err) {
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("新增備案失敗：" + err.message, true);
+      }
     });
 
     // 讀取 / 儲存打包清單至 localStorage
