@@ -376,21 +376,31 @@
           </div>
         </div>
 
-        <!-- 航班資訊卡 -->
+        <!-- 航班動態與資訊卡 -->
         <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="text-base">✈️</span>
-              <h2 class="text-sm font-extrabold text-slate-900">航班資訊</h2>
+              <h2 class="text-sm font-extrabold text-slate-900">航班動態與資訊</h2>
             </div>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">機票 TWD 14,512</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">機票 TWD 14,512</span>
+              <button id="btn-refresh-flight" type="button" class="p-1.5 rounded-full text-slate-400 hover:text-ocean-600 hover:bg-ocean-50 transition" title="更新航班動態">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <!-- 去程 -->
-          <div class="rounded-2xl bg-gradient-to-r from-fuchsia-50/70 to-purple-50/60 border border-fuchsia-100 p-3.5">
-            <div class="flex items-center justify-between text-xs mb-2">
+          <div class="rounded-2xl bg-gradient-to-r from-fuchsia-50/70 to-purple-50/60 border border-fuchsia-100 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
               <span class="font-extrabold text-fuchsia-700">去程｜12/15 (二)</span>
-              <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-fuchsia-100">樂桃航空 MM930</span>
+              <div class="flex items-center gap-1.5">
+                <span id="flight-out-status" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-fuchsia-100 text-fuchsia-700">計算中...</span>
+                <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-fuchsia-100">樂桃 MM930</span>
+              </div>
             </div>
             <div class="flex items-center justify-between">
               <div>
@@ -398,9 +408,10 @@
                 <div class="text-[11px] text-slate-500">台灣桃園 TPE</div>
               </div>
               <div class="flex-1 px-3 flex flex-col items-center">
-                <div class="text-[10px] font-semibold text-fuchsia-600">直飛沖繩</div>
-                <div class="w-full h-px bg-fuchsia-200 my-1 relative">
-                  <span class="absolute left-1/2 -top-2 -translate-x-1/2 text-xs">✈️</span>
+                <div id="flight-out-substatus" class="text-[10px] font-semibold text-fuchsia-600">航程約 1h 30m</div>
+                <div class="w-full h-1.5 bg-fuchsia-200/70 rounded-full my-1.5 relative overflow-visible">
+                  <div id="flight-out-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <span id="flight-out-plane" class="absolute -top-2 -translate-x-1/2 text-xs transition-all duration-500" style="left: 0%">✈️</span>
                 </div>
                 <div class="text-[10px] text-slate-400">最晚 16:00 抵機場</div>
               </div>
@@ -409,16 +420,23 @@
                 <div class="text-[11px] text-slate-500">那霸機場 OKA</div>
               </div>
             </div>
-            <p class="mt-2 pt-2 border-t border-fuchsia-100 text-[11px] text-slate-600">
-              🚝 入境後搭乘單軌（ゆいレール）至 <strong>県庁前駅</strong>
-            </p>
+            <div class="pt-2 border-t border-fuchsia-100 flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-600">🚝 入境搭單軌至 <strong>県庁前駅</strong></span>
+              <div class="flex items-center gap-1.5">
+                <a href="https://www.google.com/search?q=MM930+flight+status" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-fuchsia-200 text-fuchsia-700 text-[10px] font-bold hover:bg-fuchsia-50 transition">📡 Google 動態</a>
+                <a href="https://www.flightradar24.com/data/flights/mm930" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-fuchsia-200 text-slate-700 text-[10px] font-bold hover:bg-fuchsia-50 transition">🛫 FR24</a>
+              </div>
+            </div>
           </div>
 
           <!-- 回程 -->
-          <div class="rounded-2xl bg-gradient-to-r from-amber-50/80 to-orange-50/50 border border-amber-100 p-3.5">
-            <div class="flex items-center justify-between text-xs mb-2">
+          <div class="rounded-2xl bg-gradient-to-r from-amber-50/80 to-orange-50/50 border border-amber-100 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
               <span class="font-extrabold text-amber-800">回程｜12/23 (三)</span>
-              <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-amber-100">台灣虎航 IT231</span>
+              <div class="flex items-center gap-1.5">
+                <span id="flight-in-status" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">計算中...</span>
+                <span class="font-bold text-slate-700 bg-white px-2 py-0.5 rounded-md border border-amber-100">虎航 IT231</span>
+              </div>
             </div>
             <div class="flex items-center justify-between">
               <div>
@@ -426,15 +444,23 @@
                 <div class="text-[11px] text-slate-500">那霸機場 OKA</div>
               </div>
               <div class="flex-1 px-3 flex flex-col items-center">
-                <div class="text-[10px] font-semibold text-amber-700">返程回台</div>
-                <div class="w-full h-px bg-amber-200 my-1 relative">
-                  <span class="absolute left-1/2 -top-2 -translate-x-1/2 text-xs">✈️</span>
+                <div id="flight-in-substatus" class="text-[10px] font-semibold text-amber-700">航程約 1h 35m</div>
+                <div class="w-full h-1.5 bg-amber-200/70 rounded-full my-1.5 relative overflow-visible">
+                  <div id="flight-in-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <span id="flight-in-plane" class="absolute -top-2 -translate-x-1/2 text-xs transition-all duration-500" style="left: 0%">✈️</span>
                 </div>
                 <div class="text-[10px] text-slate-400">最晚 07:00 抵機場</div>
               </div>
               <div class="text-right">
                 <div class="text-xl font-extrabold text-slate-900">10:20</div>
                 <div class="text-[11px] text-slate-500">台灣桃園 TPE</div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-amber-100 flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-600">🛍️ 記得預留機場退稅查驗時間</span>
+              <div class="flex items-center gap-1.5">
+                <a href="https://www.google.com/search?q=IT231+flight+status" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 text-[10px] font-bold hover:bg-amber-50 transition">📡 Google 動態</a>
+                <a href="https://www.flightradar24.com/data/flights/it231" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-slate-700 text-[10px] font-bold hover:bg-amber-50 transition">🛫 FR24</a>
               </div>
             </div>
           </div>
@@ -546,10 +572,22 @@
             <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">💡</div>
             <div>
               <h3 class="text-sm font-extrabold text-amber-950">沖繩旅遊 TIPs 必看指南</h3>
-              <p class="text-[11px] text-amber-800/80 mt-0.5">退稅新制・右駕注意事項・日本文化與默契</p>
+              <p class="text-[11px] text-amber-800/80 mt-0.5">2026 退稅教學・參拜神社・右駕與日本文化</p>
             </div>
           </div>
           <span class="text-amber-700 font-extrabold text-sm shrink-0">查看 →</span>
+        </button>
+
+        <!-- 快捷入口：95 筆沖繩攻略資料庫 -->
+        <button id="btn-jump-excel" type="button" class="w-full text-left bg-gradient-to-r from-ocean-50 to-sky-50 hover:from-ocean-100/80 hover:to-sky-100/80 active:scale-[0.99] rounded-3xl p-4 shadow-soft border border-ocean-200/70 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0">📚</div>
+            <div>
+              <h3 class="text-sm font-extrabold text-ocean-950">沖繩全攻略終極資料庫（95 筆）</h3>
+              <p class="text-[11px] text-ocean-800/80 mt-0.5">依南/中/北區域與類別即時搜尋・一鍵加入行程</p>
+            </div>
+          </div>
+          <span class="text-ocean-700 font-extrabold text-sm shrink-0">探索 →</span>
         </button>
       </section>
 
@@ -571,13 +609,16 @@
         <!-- Day 1 ~ Day 9 橫向切換標籤 -->
         <div id="day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4"></div>
 
-        <!-- 當日副標 -->
-        <div id="day-header-banner" class="bg-white rounded-2xl px-4 py-3 border border-slate-100 shadow-soft flex items-center justify-between">
-          <div>
-            <div id="day-banner-title" class="text-sm font-extrabold text-slate-900">DAY 1｜12/15（二）</div>
-            <div id="day-banner-subtitle" class="text-xs text-ocean-700 font-medium mt-0.5">抵達沖繩・那霸</div>
+        <!-- 當日主題卡 -->
+        <div id="day-header-banner" class="bg-gradient-to-r from-ocean-700 to-cyan-700 text-white rounded-3xl px-4 py-3.5 shadow-md flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="day-banner-title" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">DAY 1｜12/15（二）</span>
+            </div>
+            <div id="day-banner-theme" class="text-base font-extrabold mt-1.5 leading-snug">🌙 微醺降落・那霸之夜</div>
+            <div id="day-banner-subtitle" class="text-xs text-ocean-100 font-medium mt-0.5">抵達沖繩・單軌進城・爐端燒宵夜</div>
           </div>
-          <span id="day-item-count" class="text-xs font-bold px-2.5 py-1 rounded-xl bg-ocean-50 text-ocean-700">0 項</span>
+          <span id="day-item-count" class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-xl bg-white/15 border border-white/20 text-white">0 項</span>
         </div>
 
         <!-- 資料庫為空時：一鍵匯入預設行程 -->
@@ -682,15 +723,16 @@
 
       <!-- ==================== TAB 5: 備案名單、旅遊TIPs與打包清單 ==================== -->
       <section id="tab-more" class="tab-panel hidden space-y-4 animate-fade-in">
-        <!-- 子分頁切換 (4 頁) -->
-        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/70 rounded-2xl">
-          <button type="button" data-more-sub="food" class="more-sub-btn py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">🍡 美食</button>
-          <button type="button" data-more-sub="rainy" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">☔ 雨備</button>
-          <button type="button" data-more-sub="tips" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">💡 TIPs</button>
-          <button type="button" data-more-sub="checklist" class="more-sub-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">🧳 打包</button>
+        <!-- 子分頁切換 (5 頁) -->
+        <div class="grid grid-cols-5 gap-1 p-1 bg-slate-200/70 rounded-2xl">
+          <button type="button" data-more-sub="food" class="more-sub-btn py-2 rounded-xl text-[11px] font-extrabold bg-white text-slate-900 shadow-sm transition">🛍️ 精選</button>
+          <button type="button" data-more-sub="excel" class="more-sub-btn py-2 rounded-xl text-[11px] font-bold text-slate-600 transition">📚 攻略庫</button>
+          <button type="button" data-more-sub="rainy" class="more-sub-btn py-2 rounded-xl text-[11px] font-bold text-slate-600 transition">☔ 雨備</button>
+          <button type="button" data-more-sub="tips" class="more-sub-btn py-2 rounded-xl text-[11px] font-bold text-slate-600 transition">💡 TIPs</button>
+          <button type="button" data-more-sub="checklist" class="more-sub-btn py-2 rounded-xl text-[11px] font-bold text-slate-600 transition">🧳 打包</button>
         </div>
 
-        <!-- 備案新增操作列（在美食／雨備分頁顯示） -->
+        <!-- 備案新增操作列（在精選／雨備分頁顯示） -->
         <div id="backup-action-bar" class="flex items-center justify-between bg-white rounded-2xl px-4 py-3 border border-slate-100 shadow-soft">
           <div>
             <div class="text-xs font-extrabold text-slate-900">共享備案口袋名單</div>
@@ -701,16 +743,48 @@
           </button>
         </div>
 
-        <!-- 子分頁 A：國際通 Tips & 口袋美食 -->
+        <!-- 子分頁 A：精選美食、宵夜與品牌地圖 -->
         <div id="more-panel-food" class="space-y-3"></div>
 
-        <!-- 子分頁 B：雨天備案 -->
+        <!-- 子分頁 B：沖繩全攻略資料庫 (95 筆 Excel) -->
+        <div id="more-panel-excel" class="hidden space-y-3">
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-slate-900">📚 沖繩全攻略資料庫</h3>
+              <span id="excel-count-label" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-ocean-50 text-ocean-700">顯示 95 / 95 筆</span>
+            </div>
+
+            <input id="excel-search" type="search" placeholder="搜尋店名、地點、特色（如：燒肉、咖啡、恩納、扭蛋）" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+
+            <!-- 類別篩選 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-excel-cat="all" class="excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition">全部 (95)</button>
+              <button type="button" data-excel-cat="餐廳美食" class="excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">🍖 餐廳美食 (47)</button>
+              <button type="button" data-excel-cat="甜點咖啡" class="excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">🍰 甜點咖啡 (17)</button>
+              <button type="button" data-excel-cat="購物必買" class="excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">🛍️ 購物必買 (15)</button>
+              <button type="button" data-excel-cat="景點體驗" class="excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">🏝️ 景點體驗 (16)</button>
+            </div>
+
+            <!-- 區域篩選 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-excel-region="all" class="excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-ocean-600 text-white transition">全區</button>
+              <button type="button" data-excel-region="南部" class="excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-ocean-50 text-ocean-800 transition">南部（那霸/豐見城/糸滿）</button>
+              <button type="button" data-excel-region="中部" class="excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-ocean-50 text-ocean-800 transition">中部（浦添/北谷/宜野灣/讀谷）</button>
+              <button type="button" data-excel-region="北部" class="excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-ocean-50 text-ocean-800 transition">北部（恩納/名護/本部/今歸仁）</button>
+              <button type="button" data-excel-region="全島" class="excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-ocean-50 text-ocean-800 transition">全島／在地</button>
+            </div>
+          </div>
+
+          <div id="excel-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 子分頁 C：雨天備案 -->
         <div id="more-panel-rainy" class="hidden space-y-3"></div>
 
-        <!-- 子分頁 C：沖繩＆日本旅遊 TIPs -->
+        <!-- 子分頁 D：沖繩＆日本旅遊 TIPs -->
         <div id="more-panel-tips" class="hidden space-y-3"></div>
 
-        <!-- 子分頁 D：個人打包清單 (localStorage) -->
+        <!-- 子分頁 E：個人打包清單 (localStorage) -->
         <div id="more-panel-checklist" class="hidden space-y-3">
           <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
             <div class="flex items-center justify-between mb-2">
@@ -1078,17 +1152,17 @@
       nago: { name: "名護", lat: 26.5915, lon: 127.9773 },
     };
 
-    // 每日標題與日期對照
+    // 每日主題、emoji 與日期對照
     const DAY_META = [
-      { day: 1, date: "12/15 (二)", short: "12/15", subtitle: "抵達沖繩・那霸" },
-      { day: 2, date: "12/16 (三)", short: "12/16", subtitle: "波上宮・泊港漁市場・國際通・Churasun 6" },
-      { day: 3, date: "12/17 (四)", short: "12/17", subtitle: "達摩寺・首里城・奧武山公園・首里夜景" },
-      { day: 4, date: "12/18 (五)", short: "12/18", subtitle: "取車自駕・浦添・港川外人住宅・燈籠節" },
-      { day: 5, date: "12/19 (六)", short: "12/19", subtitle: "鯨鯊共游・殘波岬・美國村聖誕煙火" },
-      { day: 6, date: "12/20 (日)", short: "12/20", subtitle: "普天滿宮・Rycom 購物・東南植物樂園燈節" },
-      { day: 7, date: "12/21 (一)", short: "12/21", subtitle: "美麗海水族館・備瀨・古宇利島・名護美食" },
-      { day: 8, date: "12/22 (二)", short: "12/22", subtitle: "海中道路・泡瀨漁港・瀨長島還車・壽喜燒" },
-      { day: 9, date: "12/23 (三)", short: "12/23", subtitle: "那霸機場蘋果派・返程回台" },
+      { day: 1, date: "12/15 (二)", short: "12/15", emoji: "🌙", theme: "微醺降落・那霸之夜", subtitle: "抵達沖繩・單軌進城・爐端燒宵夜" },
+      { day: 2, date: "12/16 (三)", short: "12/16", emoji: "🌺", theme: "那霸經典・海鮮與歌舞夜", subtitle: "波上宮・泊港漁市場・國際通・Churasun 6" },
+      { day: 3, date: "12/17 (四)", short: "12/17", emoji: "🏯", theme: "琉球王國・首里古都夜色", subtitle: "達摩寺・首里城・奧武山公園・首里夜景" },
+      { day: 4, date: "12/18 (五)", short: "12/18", emoji: "🚗", theme: "公路啟程・文青手作與燈籠祭", subtitle: "取車自駕・浦添・港川外人住宅・村咲村燈籠節" },
+      { day: 5, date: "12/19 (六)", short: "12/19", emoji: "🦈", theme: "深藍震撼・鯨鯊共游＆聖誕煙火", subtitle: "鯨鯊共游・座喜味・殘波岬・美國村 20:00 煙火" },
+      { day: 6, date: "12/20 (日)", short: "12/20", emoji: "🛍️", theme: "中部巡禮・爆買商城＆南國星光", subtitle: "普天滿宮・中城城跡・Aeon Rycom・東南植物樂園燈節" },
+      { day: 7, date: "12/21 (一)", short: "12/21", emoji: "🌊", theme: "北部絕景・美麗海與古宇利藍", subtitle: "美麗海水族館・備瀨福木林道・古宇利島・名護美食" },
+      { day: 8, date: "12/22 (二)", short: "12/22", emoji: "🌅", theme: "跨海追夕陽・壽喜燒收尾", subtitle: "龍蝦堡・海中道路・勝連城・泡瀨漁港・瀨長島還車" },
+      { day: 9, date: "12/23 (三)", short: "12/23", emoji: "🥧", theme: "滿載而歸・機場人生蘋果派", subtitle: "那霸機場・沖縄ミレメーレ蘋果派・返程回台" },
     ];
 
     // 4 間飯店資訊（含經查核之官方日文地址，供司機全螢幕顯示）
@@ -1144,7 +1218,7 @@
       // DAY 1
       { day: 1, time: "18:20", title: "樂桃航空 MM930 起飛 → 抵達那霸", category: "交通", mapQuery: "那覇空港", notes: "最晚 16:00 抵達機場。20:50 抵達那霸機場，入境後搭乘單軌（ゆいレール）至県庁前駅。" },
       { day: 1, time: "21:30", title: "入住 GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "12/15-17 連住三晚（JPY 20,196）。" },
-      { day: 1, time: "22:00", title: "宵夜：鮮魚と囲炉裏 炉端のエリー", category: "美食", mapQuery: "鮮魚と囲炉裏 炉端のエリー 那覇", notes: "居酒屋、爐端燒宵夜首選。" },
+      { day: 1, time: "22:00", title: "宵夜：鮮魚と囲炉裏 炉端のエリー", category: "美食", mapQuery: "鮮魚と囲炉裏 炉端のエリー 那覇", notes: "居酒屋、爐端燒宵夜首選（週三公休，大推開心果布丁）。\n備選宵夜：炉端焼き ちどり 那覇松山店【日本酒飲み放題】、鳥貴族、琉球海鮮 すし 浜焼 もんじゃ ほろろ。" },
 
       // DAY 2
       { day: 2, time: "08:30", title: "早餐：MORNING BOWLS NAMINOUE CAFE", category: "美食", mapQuery: "MORNING BOWLS NAMINOUE CAFE Okinawa", notes: "波之上附近人氣質感早餐碗咖啡廳。" },
@@ -1160,7 +1234,7 @@
       { day: 3, time: "12:00", title: "午餐：首里茶房 美里うどぅん", category: "美食", mapQuery: "首里茶房 美里うどぅん", notes: "首里城周邊古民家沖繩麵與茶房。" },
       { day: 3, time: "14:30", title: "奧武山公園 ＋ 沖宮", category: "景點", mapQuery: "沖宮 奥武山公園", notes: "琉球八社之一，公園散步參拜。" },
       { day: 3, time: "18:00", title: "雨乞嶽／龍潭「首里 結いの灯」", category: "景點", mapQuery: "首里城 龍潭 沖縄", notes: "傍晚與夜景浪漫散步。" },
-      { day: 3, time: "20:00", title: "柏青哥體驗 ＆ 屋台村宵夜加碼", category: "體驗", mapQuery: "国際通り屋台村", notes: "體驗日本柏青哥文化，宵夜續攤屋台氛圍！" },
+      { day: 3, time: "20:00", title: "柏青哥體驗 ＆ 屋台村宵夜加碼", category: "體驗", mapQuery: "国際通り屋台村", notes: "體驗日本柏青哥文化，宵夜續攤推薦：國際通屋台村、炉端焼き ちどり 那覇松山店【日本酒飲み放題】、鳥貴族、琉球海鮮 すし 浜焼 もんじゃ ほろろ。" },
       { day: 3, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第三晚，明早 09:00 取車。" },
 
       // DAY 4
@@ -1215,6 +1289,15 @@
     // 國際通 Tips 與口袋美食名單
     const FOOD_AND_SHOPPING_BACKUPS = [
       {
+        group: "🌙 Day 1 & Day 3 那霸宵夜精選（松山／國際通周邊）",
+        items: [
+          { name: "炉端焼き ちどり 那覇松山店【日本酒飲み放題】", desc: "就在下榻的松山區！炭火現烤爐端燒搭配精選日本酒無限暢飲，微醺後可直接散步回 GuestHouse Matsuyama。", query: "炉端焼き ちどり 那覇松山店" },
+          { name: "鳥貴族（那霸久茂地／國際通周邊）", desc: "日本超人氣均一價平價燒鳥連鎖居酒屋，串燒份量足、營業時間晚，宵夜續攤輕鬆點不踩雷。", query: "鳥貴族 那覇" },
+          { name: "琉球海鮮 すし 浜焼 もんじゃ ほろろ", desc: "集合沖繩鮮魚壽司、桌邊炭火現烤濱燒海鮮與鐵板文字燒的熱鬧居酒屋，宵夜聚餐選擇超豐富！", query: "琉球海鮮 すし 浜焼 もんじゃ ほろろ 沖縄" },
+          { name: "鮮魚と囲炉裏 炉端のエリー (Robata Ellie)", desc: "那霸市久米 1-5-12（旭橋站步行 8 分）。炭烤鮮魚外，大推超濃郁綿密的開心果布丁！（注意：週三公休）", query: "鮮魚と囲炉裏 炉端のエリー 那覇市久米1-5-12" },
+        ],
+      },
+      {
         group: "🍡 國際通必吃小吃口袋名單",
         items: [
           { name: "國際通屋台村", desc: "超過 20 間沖繩在地料理小攤，氣氛最棒的宵夜微醺去處", query: "国際通り屋台村" },
@@ -1235,6 +1318,177 @@
           { name: "必買伴手禮：沖繩石垣島辣油、沖繩海帶", desc: "國際通土產店與牧志市場周邊皆可入手", query: "国際通り 土産 沖縄" },
         ],
       },
+      {
+        group: "👟 運動潮流＆百貨品牌地圖（Sports Depo・On 跑鞋・百貨）",
+        items: [
+          { name: "Sports Depo 旗艦店 天久店（フラッグシップストア天久店）", desc: "那霸市天久 1-2-1（天久りうぼう楽市內，10:00–21:00，免稅）。全沖繩最大運動旗艦店，On 跑鞋、HOKA、Nike、露營裝備與琉球國王隊周邊超齊全！", query: "スポーツデポ フラッグシップストア天久店" },
+          { name: "On 瑞士跑鞋＠SAN-A 浦添西海岸 PARCO CITY（2F）", desc: "Day 4 順路！2F 的「THE NORTH FACE+」與「Sports Depo (Green Zone)」均有販售 On 跑鞋；同館有 UNIQLO、GU、無印良品、ABC-MART、Murasaki Sports、敘敘苑。", query: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "Sports Depo 豐崎店（TOMITON 內）", desc: "豐見城市字豊崎 1-411（10:00–21:00，免稅）。位於 Outlet ASHIBINAA 斜對面，Day 8 瀨長島／TrustGo 還車前順路補貨超方便！", query: "スポーツデポ 豊崎店 沖縄" },
+          { name: "Sports Depo 具志川店", desc: "うるま市字前原徳森原 360（10:00–21:00，免稅）。Day 8 前往海中道路／勝連城／泡瀨漁港途中順路可逛。", query: "スポーツデポ 具志川店 沖縄" },
+          { name: "Aeon Mall Okinawa Rycom（來客夢）品牌全覽", desc: "必逛品牌：Pokémon Center、Gachagacha no mori、Donguri Republic、KOJIMA×Bic Camera、3COINS+plus、DAISO、H&M、GU、UNIQLO、Workman Colors、mont-bell、ABC-MART、OWNDAYS、Murasaki Sports (3F)、Mega Sports。", query: "イオンモール沖縄ライカム" },
+          { name: "沖繩 Outlet Mall ASHIBINAA（豐見城）", desc: "超過 100 間歐美與日系運動、戶外、精品 Outlet（Nike、Adidas、New Balance、BEAMS、Coach 等），近機場與還車點。", query: "沖縄アウトレットモール あしびなー" },
+          { name: "唐吉訶德 Don Quijote 國際通店（24H）", desc: "24 小時營業，Day 2 / Day 3 / Day 8 晚上最後採買藥妝、零食、行李箱與退稅商品首選。", query: "ドン・キホーテ 国際通り店" },
+        ],
+      },
+    ];
+
+    // 景點簡介與必看亮點對照表（自動套用於所有行程卡片，包含已匯入 Firestore 的行程）
+    const SPOT_GUIDES = [
+      { keys: ["炉端のエリー", "爐端"], intro: "那霸市久米 1-5-12 的溫馨爐端燒居酒屋，吧台前現烤沖繩縣產鮮魚與炭火串燒香氣十足（週三公休）。", highlights: ["現烤當季鮮魚串燒＋大推超濃郁綿密「開心果布丁」", "Day 1 備選宵夜：炉端焼き ちどり（松山日本酒暢飲）、鳥貴族、ほろろ海鮮濱燒文字燒"] },
+      { keys: ["ちどり"], intro: "位於那霸市松山夜生活核心區的爐端燒居酒屋，提供多種日本地方清酒暢飲方案。", highlights: ["主打精選日本酒飲み放題配現烤海鮮串燒", "就在 GuestHouse Matsuyama 附近，喝完散步回飯店超方便"] },
+      { keys: ["鳥貴族"], intro: "日本國民級均一價連鎖串燒居酒屋，招牌國產雞肉燒鳥、山藥鐵板燒與超大杯檸檬沙瓦CP值極高。", highlights: ["全品項平價均一價、中英文平板點餐超友善", "開到深夜，是 Day 1／Day 3 宵夜續攤的穩妥好選擇"] },
+      { keys: ["ほろろ"], intro: "一次集結「琉球海鮮、握壽司、桌邊炭火濱燒、鐵板文字燒」的多元深夜居酒屋。", highlights: ["自己動手烤貝類海產配壽司與現煎文字燒，氣氛熱絡", "適合多人宵夜聚餐想一次吃多種日式料理"] },
+      { keys: ["MORNING BOWLS"], intro: "位於波上宮附近的文青風早午餐咖啡廳，主打色彩繽紛的巴西莓果碗與優格早餐碗。", highlights: ["清爽鮮果巴西莓碗配手沖咖啡", "步行即可接續波上宮參拜行程"] },
+      { keys: ["波上宮", "波之上海灘"], intro: "建於臨海珊瑚礁斷崖上的「琉球八社」之首，自古守護琉球海上交通與航海平安。", highlights: ["必買超人氣「書包御守」與紅型風健康御守", "參拜後走下階梯就是潔白細緻的波之上海灘", "記得以「二禮二拍手一禮」參拜"] },
+      { keys: ["泊港漁市場", "天久宮"], intro: "那霸當地人也常採買的鮮魚批發市場（泊いゆまち），數十間攤位現切生魚片價格實惠。", highlights: ["鮪魚中腹、甜蝦、烤帆立貝與海葡萄丼飯現點現吃", "鄰近還有「天久宮」（琉球八社之一），洞窟鳥居非常清幽"] },
+      { keys: ["國際通", "国際通り"], intro: "全長約 1.6 公里的那霸最熱鬧大道，戰後奇蹟般快速復興而有「奇蹟的一哩」之稱。", highlights: ["必逛牧志公設市場、屋台村、美麗海直營店抽鯨鯊娃娃", "伴手禮首選ふくぎや年輪蛋糕、豬肉蛋飯糰與石垣島辣油"] },
+      { keys: ["Churasun 6"], intro: "位於那霸市中心的娛樂歌舞秀餐廳，結合絢麗燈光、動感舞蹈與熱鬧互動氣氛。", highlights: ["持小費券與台上舞者近距離互動炒熱氣氛", "記得 20:00 先開放入場換座位、點餐，20:30 準時開演"] },
+      { keys: ["達摩寺", "西来院"], intro: "首里城周邊著名的臨濟宗禪寺，寺內供奉各種表情可愛的達摩不倒翁祈願開運。", highlights: ["FunPass 金口包兌換點，建議 08:00 前抵達避開人潮", "注意：這裡是佛教寺院，參拜時雙手合十鞠躬即可「不要拍手」"] },
+      { keys: ["首里城"], intro: "琉球王國政治與文化中心的世界遺產城堡，融合中國與日本建築風格的朱紅宮殿。", highlights: ["守禮門拍照、收集 5 座世界遺產「合體御城印 I」（可拼成完整風景畫）", "可抽限定龍娃娃、直擊正殿修復工程展示"] },
+      { keys: ["美里うどぅん"], intro: "隱藏在首里靜謐巷弄中的古民家沖繩麵與茶房，庭園綠意盎然、氛圍古樸舒心。", highlights: ["手工木灰製沖繩麵搭配軟嫩三層肉與清爽柴魚高湯", "飯後可點沖繩傳統茶點歇腳"] },
+      { keys: ["奧武山公園", "沖宮"], intro: "那霸市區大型運動綠地公園，園內山丘上的「沖宮」為琉球八社之一，主祭天受久女龍宮王。", highlights: ["環境清幽好停車，祈求開運、工作與航海平安極為靈驗", "登上神社後方展望處還能俯瞰市區與單軌列車"] },
+      { keys: ["龍潭", "結いの灯", "雨乞嶽"], intro: "首里城北側由琉球國王開鑿的人工池「龍潭」周邊步道，入夜點燈後古意盎然。", highlights: ["池面映照夜間點燈的首里城輪廓與傳統石牆", "適合晚餐前後散步感受古城夜景"] },
+      { keys: ["屋台村", "柏青哥"], intro: "國際通旁的露天美食聚落，20 間充滿昭和熱鬧氣息的小攤聚集沖繩各地特色料理。", highlights: ["體驗日本柏青哥聲光文化後，來屋台吃石垣牛串燒與炒苦瓜", "Day 3 宵夜加碼備選：ちどり 那覇松山店（日本酒暢飲）、鳥貴族、ほろろ海鮮濱燒"] },
+      { keys: ["TrustGo", "取車", "還車"], intro: "位於豐見城市的自駕租車取還據點，展開第 4～8 天的沖繩環島公路旅行。", highlights: ["取車備妥：台灣駕照正本＋日文譯本＋護照正本", "還車前務必加滿紅色「レギュラー」無鉛汽油並保留收據"] },
+      { keys: ["浦添城跡", "浦添ようどれ"], intro: "曾為琉球王國早於首里城的古都，亦是二戰電影《鋼鐵英雄》「鋼鋸嶺」真實戰場遺址，崖下「浦添ようどれ」為王陵。", highlights: ["崖壁石階與絕美海景視野、收集浦添「御城印」", "見證琉球早期精細的珊瑚礁石室雕刻"] },
+      { keys: ["港川外人住宅"], intro: "1950 年代美軍家屬宿舍群改建而成的文青聚落，白牆平房巷弄各具特色。", highlights: ["The Flavor Design 調配專屬個人香水", "oHacorte 水果塔、人氣脆皮可麗露＆Cocoroar CAFE 舒芙蕾"] },
+      { keys: ["PARCO CITY"], intro: "位於浦添西海岸的沖繩旗艦海景購物中心，集結超過 250 個品牌與無敵落日海景美食區。", highlights: ["2F THE NORTH FACE+ 與 Sports Depo 可逛 On 跑鞋", "UNIQLO、GU、無印良品、Murasaki Sports 與敘敘苑燒肉一站滿足"] },
+      { keys: ["むら咲むら", "村咲村"], intro: "原本為大河劇拍攝打造的琉球王國時代古城村落，冬季夜間舉辦夢幻的「琉球燈籠節」。", highlights: ["超過 3,000 個和紙燈籠與中華燈飾點亮古城夜色", "可租借琉服拍照或體驗沖繩紅型、琉球玻璃手作"] },
+      { keys: ["鯨鯊"], intro: "在讀谷村都屋漁港外海設置的超大型定置網海域，能近距離與全長超過 6 公尺的溫馴鯨鯊共游。", highlights: ["難得一見的海洋巨人就在腳下優雅游過，震撼力滿分", "下水前 30 分鐘建議先吃暈船藥，上岸備好防風外套"] },
+      { keys: ["座喜味城跡"], intro: "由名將護佐丸建造的世界遺產山城，以優美弧線的琉球石灰岩拱門石牆聞名。", highlights: ["收集「御城印 II」，免費入園且登頂可 360 度遠眺殘波岬與海景", "沖繩現存最古老的石造拱門必拍"] },
+      { keys: ["殘波岬"], intro: "讀谷村最西端的海角，長達 2 公里的珊瑚礁斷崖高達 30 公尺，海浪拍岸氣勢磅礡。", highlights: ["31 公尺高的純白殘波岬燈塔（可登頂看海）", "海邊巨人石像與必拍藍色「BLUE SEAL」大巴士"] },
+      { keys: ["Shima Buns"], intro: "北谷讀谷一帶超搶手的人氣手工肉桂捲專門店，經常開門沒多久就完售。", highlights: ["外微酥內鬆軟、淋上厚實乳酪糖霜的經典肉桂捲", "建議依預約時段前往以免撲空"] },
+      { keys: ["美國村", "American Village"], intro: "結合美式街頭塗鴉、繽紛建築、海濱夕陽與選物店的北谷必逛地標，聖誕期間更有濃厚節慶燈飾。", highlights: ["落日海灘看晚霞、逛美式二手古著與潮牌選物店", "重頭戲 20:00 美國村聖誕煙火秀🎆"] },
+      { keys: ["普天滿宮"], intro: "宜野灣市歷史悠久的「琉球八社」之一，是祈求航海平安與良緣的靈驗聖地。", highlights: ["正殿後方藏有全長約 280 公尺的神秘「鐘乳石洞窟」", "可免費向社務所登記由巫女引導進入洞內參觀"] },
+      { keys: ["中城城跡"], intro: "護佐丸晚年修築的堅固山城（世界遺產），同時俯瞰太平洋與東海雙海景。", highlights: ["收集「御城印 III」，以無縫隙「相方積」石牆工藝著稱", "美國提督培里當年都曾盛讚其築城技術"] },
+      { keys: ["Rycom", "來客夢"], intro: "沖繩規模數一數二的大型 Aeon 旗艦購物中心，從寶可夢、電器、扭蛋到戶外服飾一次買齊。", highlights: ["Pokémon Center Okinawa 沖繩限定風獅爺皮卡丘", "KOJIMA×Bic Camera、mont-bell、Workman Colors、3COINS+plus"] },
+      { keys: ["東南植物樂園"], intro: "擁有日本最大亞歷山大椰林步道的熱帶植物園，冬季變身為獲獎無數的「沖繩南國燈飾」。", highlights: ["使用 FunPass 免費兌換門票！", "百萬顆光影燈海結合水上蓮花燈光秀，聖誕氛圍滿點"] },
+      { keys: ["CAMEL SANDWICH"], intro: "本部町前往美麗海水族館路上的高評價三明治專賣店，現烤酥脆吐司夾入滿滿配料。", highlights: ["招牌厚蛋培根／照燒雞肉熱壓三明治配現打果昔", "早起去水族館前外帶一份超方便"] },
+      { keys: ["美麗海水族館", "美ら海"], intro: "以「黑潮之海」巨型水槽聞名世界，是沖繩北部絕對必訪的海洋殿堂。", highlights: ["FunPass 兌換門票！09:00 黑潮探險（從水槽正上方俯瞰鯨鯊）", "09:30 鬼蝠魟餵食秀、10:30 免費海豚劇場、11:00 海龜餵食"] },
+      { keys: ["備瀨福木林道", "備瀬"], intro: "緊鄰水族館的百年古村落，超過兩萬棵防風福木交織成靜謐的綠色隧道。", highlights: ["租台腳踏車悠閒穿梭綠蔭大道，盡頭就是眺望伊江島的海灘", "電影般的林間光影非常好拍"] },
+      { keys: ["今歸仁城跡"], intro: "琉球三山時代北山王的居城（世界遺產），蜿蜒如萬里長城般的雄偉石牆依山而建。", highlights: ["收集「御城印 IV」，城牆視野可望見翡翠海灣與伊平屋島", "石牆採用早期「野面積」堆疊，充滿原始粗獷感"] },
+      { keys: ["KOURI SHRIMP", "ウニどん", "蝦蝦飯"], intro: "古宇利島最出名的排隊海景美食！餐車起家的蒜蓉奶油蝦蝦飯香氣逼人。", highlights: ["濃厚蒜香奶油蝦蝦飯配冰涼飲料（屋頂看古宇利大橋）", "旁邊還有鮮甜海膽蓋飯（ウニどん）可一起攻略"] },
+      { keys: ["古宇利海洋塔", "古宇利大橋"], intro: "標高 82 公尺的純白展望塔，須搭乘全自動無人高爾夫球車沿熱帶花園緩緩上山。", highlights: ["FunPass 兌換門票！頂樓敲響「幸福鐘」與海天一線大橋合照", "1F 紀念品店試吃古宇利島限定南瓜奶油夾心餅乾"] },
+      { keys: ["星巴克", "名護21世紀之森"], intro: "坐落於名護海濱公園旁的絕美海景星巴克，擁有開闊木質露台與落地玻璃。", highlights: ["點杯咖啡坐在海景露台吹海風放空", "傍晚光影柔美，適合跑完北部景點後小憩"] },
+      { keys: ["crab noodle 3.0"], intro: "發源自名古屋、在名護開設的人氣法式海鮮拉麵／沖繩麵名店，將整隻螃蟹精華濃縮進湯頭。", highlights: ["濃郁卻不膩的法式螃蟹濃湯琉球蕎麥麵", "吃完麵還可以點燉飯（リゾット）把蟹湯吃乾抹淨"] },
+      { keys: ["Beachy Okinawa"], intro: "宇流麻市海邊的人氣美式度假風早午餐店，以份量霸氣的龍蝦堡與精緻甜點受到喜愛。", highlights: ["已預約 10:30 時段！必點奶油香烤龍蝦堡與手作甜點", "店內裝潢滿滿熱帶渡假感"] },
+      { keys: ["海中道路", "あやはし館"], intro: "連接沖繩本島與離島平安座島的 4.7 公里跨海公路，漲潮時宛如行駛在海面上。", highlights: ["中段「海の駅 あやはし館」外型像艘琉球帆船", "可上展望台拍雙側無敵碧海與買當地特產海蘊"] },
+      { keys: ["勝連城跡"], intro: "琉球名將阿麻和利曾居守的世界遺產名城，建於高聳山丘上擁有極佳戰略視野。", highlights: ["收集「御城印 V」，5 座世界遺產御城印橫向拼起來可合成一幅完整風景畫！", "登頂俯瞰海中道路與中城灣壯麗全景"] },
+      { keys: ["泡瀨漁港", "泡瀬"], intro: "沖繩東海岸在地漁港直賣所，以平價海膽焗烤龍蝦定食聞名觀光圈與在地人之間。", highlights: ["「泡瀨之星」招牌海膽醬焗烤半尾／全尾龍蝦", "漁港旁還有生魚片與沖繩天婦羅可買"] },
+      { keys: ["瀨長島", "瀬長島"], intro: "距離那霸機場僅 10 分鐘車程的白屋海景山坡聚落「Umikaji Terrace」，有小希臘之稱。", highlights: ["超近距離看飛機起降搭配金色大海夕陽", "必吃鬆軟入口即化的「幸福鬆餅」"] },
+      { keys: ["お肉の一心"], intro: "那霸市久茂地 1-5-1 的高評價黑毛和牛壽喜燒／涮涮鍋專門店。", highlights: ["最後一晚豪華和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）", "油花細緻的壽喜燒沾生蛋液入口超幸福"] },
+      { keys: ["ミレメーレ", "蘋果派"], intro: "來自鎌倉、世界冠軍主廚監製的「人生蘋果派」名店，設於那霸機場 2F「YUINICHI STREET」結日大街！", highlights: ["千層酥皮＋卡士達＋焦糖蘋果塊，外酥內濃不膩口", "結日大街還有辻利抹茶、雪鹽冰與藥妝，記得別太早過安檢"] },
+    ];
+
+    function findSpotGuide(item) {
+      const hay = `${item?.title || ""} ${item?.mapQuery || ""}`.toLowerCase();
+      return SPOT_GUIDES.find((g) => g.keys.some((k) => hay.includes(k.toLowerCase()))) || null;
+    }
+
+    // 沖繩自由行全攻略終極資料庫（完整收錄 Excel 95 筆：餐廳47 + 甜點17 + 購物15 + 景點16）
+    const EXCEL_DATABASE = [
+      // === 1_餐廳與美食 (47) ===
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "牧志站周邊 蒜蓉蝦串小吃攤", addr: "那霸市牧志 3-5-9", desc: "現烤香蒜檸檬蝦串，適合邊走邊吃；牧志站步行約11分，可刷卡、無專用停車場。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "LUCKY MAXIMUM", addr: "那霸市牧志 2-16-12", desc: "高評價創意居酒屋，推苦瓜炒蛋、海膽奶油義大利麵；務必先訂位，有座位費與低消一杯飲料。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "名嘉真燒肉 (焼肉なかま)", addr: "那霸市牧志 3-3-1", desc: "主打石垣牛與阿古豬，吧台個人小烤爐氣氛佳；每人低消一杯飲料，建議預約。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "豬肉の店 (豚肉の店)", addr: "那霸市牧志 1-3-67", desc: "超高CP值豬肉麵，料多實在含軟嫩豬肋排、豬大骨、三層肉與豬腳。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "沖繩魚太郎 (沖縄魚太郎)", addr: "那霸市牧志（國際通周邊）", desc: "鐵板煎魚排（¥1,300起）、牛排與龍蝦套餐，無刺適合長輩小孩。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "沖繩居酒屋 昭和村 (平和通店)", addr: "那霸市牧志 3-1-20 (3F)", desc: "每晚19:00–20:00有現場歌唱表演，店員親切、氣氛熱鬧的在地居酒屋。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "ポークたまごおにぎり (牧志市場本店)", addr: "那霸市牧志 2-8-35", desc: "珀塔瑪豬肉蛋飯糰，沖繩必吃炸蝦、午餐肉飯糰，人氣極高。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Oniku no Isshin (お肉の一心)", addr: "那霸市久茂地 1-5-1", desc: "黑毛和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "島豚屋 (沖縄とんかつ食堂しまぶた屋)", addr: "那霸市久茂地 3-29-41", desc: "阿古豬專賣，可點炸豬排與涮涮鍋套餐；營業至23:00，適合晚班機抵達第一餐。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "潛水員牛排 (Sam's Anchor Inn)", addr: "那霸市久茂地（國際通店）", desc: "船艙主題鐵板燒牛排，主廚現場表演拋接胡椒罐。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Kushiyaki Can", addr: "那霸市久茂地 1-9-23", desc: "高CP值居酒屋，客單價約台幣800元含1–2杯調酒，雞心串約¥50；營業至00:00，務必訂位。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "琉球鮨 うらおにかい", addr: "那霸市久茂地 2-19-16", desc: "美榮橋站步行2分，17道無菜單料理＋90分鐘暢飲；全預約制、不收現金（僅電子支付），週一休。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "串房's (Kushibo's)", addr: "那霸市久茂地", desc: "在地人私藏燒鳥，推廚師發辦盲盒套餐（5/10/20串）；需預約、低消一杯飲料、僅收現金。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "EIBUN 沖繩麵 (琉貿百貨分店)", addr: "那霸市久茂地 1-1-1 (1F)", desc: "免排隊隱藏分店，本店常大排長龍，這裡輕鬆就能吃到美味沖繩麵。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "ROINS 燒肉餐廳 (久茂地店)", addr: "那霸市久茂地 2-6-16", desc: "高品質精緻燒肉，午餐時段性價比高，推薦¥8,000/人套餐（搭配生蛋沾醬絕佳）。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "爐端のエリー (Robata Ellie)", addr: "那霸市久米 1-5-12", desc: "旭橋站步行8分，大推超濃郁綿密的開心果布丁；週三公休。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "TLステーキハウス (TL Steak House)", addr: "那霸市東町 5-5 (2F)", desc: "旭橋站旁菲力牛排專門店，肉質軟嫩無筋不油膩；午餐200克牛排優惠約¥3,200。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "風林火山 (Furinkazan)", addr: "那霸市松尾 2-8-19", desc: "充滿人情味的在地早餐店，主打道地現烤鮮魚定食。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "厳選アグーと島野菜 もむ", addr: "那霸市（國際通周邊）", desc: "正宗阿古黑豬肉涮涮鍋，清爽昆布高湯帶出黑豬肉與島野菜甘甜。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "魚壽司 公設市場總本店", addr: "那霸市松尾 2-10-1", desc: "主打極鮮海產、爆料鮭魚卵生蛋蟹肉壽司卷與海葡萄。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "大眾立吞酒場 垂れ屋", addr: "那霸市松尾 2-11-16", desc: "炭火燒烤立吞名店，推千元買醉（せんべろ）與嫩烤雞肝。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "87 DRIVE IN (早餐餐車)", addr: "那霸市牧志（國際通周邊）", desc: "攤車式早餐，推阿古豬軟法三明治與黑糖拿鐵（07:00開賣易完售）；公休看IG公告。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "波の上 あさとん食堂", addr: "那霸市西 3-13-1 (近波上宮)", desc: "質感早餐，推現烤鯖魚定食、玄米飯與牛蒡蒟蒻味噌湯；08:00後人多，掃碼點餐。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "燒肉本舖 島牛 (焼肉本舗 島牛)", addr: "那霸市（近美榮橋/縣廳前）", desc: "高CP值和牛燒肉，同等級和牛盤僅需台灣1/3價格，肉質優異，全程需自己動手烤。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Jimmy's (新都心店)", addr: "那霸市銘苅 3-8-5", desc: "美式牛排Buffet與烘焙坊，烘焙坊的馬芬（Muffin）非常受歡迎。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "NÜCHI by WPÜ (音樂酒吧)", addr: "那霸市牧志 2-17-17", desc: "結合音樂、創意調酒與質感晚餐的時髦夜生活好去處（19:00–02:00）。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Robata Dining UGUISU", addr: "那霸市（國際通周邊）", desc: "女性喜愛的時尚羅巴塔（爐端燒）餐廳，午餐定食價格極親民（約¥900–1000起）。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "琉球新麵 通堂 (小祿本店)", addr: "那霸市金城 5-4-6", desc: "機場旁小祿站名店，分濃郁「男人麵」與清爽「女人麵」；另有波蔵、麵屋おがわら等推薦。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "沖繩燒肉分類精選 (燒肉五苑/敘敘苑/我那霸/琉球之牛)", addr: "那霸市各單軌站周邊", desc: "平價吃到飽：燒肉五苑(古島不限時)；不吃牛首選：我那霸燒肉(縣廳前)；敘敘苑(歌町)推商業午餐。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜糸滿", name: "THE SLOW", addr: "糸滿市糸滿 989-35", desc: "南部糸滿高質感義式餐酒館，推鴨肉牛蒡奶油義大利麵；不定休依IG公告。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜豐見城", name: "egg me time.", addr: "豐見城市（Tomigusuku）", desc: "人氣質感蛋包飯專賣店，提供厚實滑嫩的歐姆蛋包飯與淋醬特色餐點。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜豐見城", name: "ICE TERRACE (零下10度冰窖酒吧)", addr: "豐見城市瀨長 174-6", desc: "瀨長島內全年維持-10°C的冰雕酒吧（附防寒外套租借）。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜浦添", name: "Hoppepan (ホッペパン)", addr: "浦添市內間 2-10-10", desc: "人氣麵包店，推明太子法包、炒麵麵包（可現烤加熱）；一週僅營業四天。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜浦添", name: "土鍋飯 ぽかぽか minatogawa", addr: "浦添市港川 2-10-8", desc: "隱身港川外人住宅的質感土鍋飯專賣店（11:00–17:00）。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜宜野灣", name: "焼肉食堂こうや (宜野灣店)", addr: "宜野灣市赤道 2-4-8", desc: "90分鐘燒肉吃到飽，分三種方案（¥2,980 / ¥3,600 / ¥4,380未稅），幼兒免費、附停車場。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北中城", name: "nabeshima 燒肉 (なべしま)", addr: "中城村ライカム 1 (永旺 5F)", desc: "位於永旺夢樂城沖繩來客夢5樓的燒肉吃到飽餐廳。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜宇流麻", name: "CC's Chicken & Waffles", addr: "宇流麻市綠町 2-24-11", desc: "中部道地美式炸雞鬆餅，鹹甜交織深受美軍與在地人喜愛。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "CAMEL SANDWICH STAND", addr: "北谷町北谷 1-5-12", desc: "國道58號旁，早上07:00開業的極厚爆汁美式熱壓三明治。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "肉と銀皿 Wagyu Smash", addr: "北谷町北谷 1-11-21", desc: "北谷豪邁美式BBQ和牛排餐館，16:00–23:30（週三公休）。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "MW SEAGARDEN", addr: "北谷町港 15 (2F)", desc: "美國村周邊海景餐酒館，露台適合看夕陽小酌；週一公休、無專用停車場。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "Lighthouse BBQ Chatan", addr: "北谷町美濱 9-39", desc: "美國村人氣美式BBQ煙燻烤肉店，週一公休、附停車位。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜恩納", name: "Oki Smash Burgers", addr: "恩納村真榮田 2426-4", desc: "恩納村新開幕美式漢堡店，經典 smash burger 約 ¥1,450。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜恩納", name: "Blue Entrance Kitchen", addr: "恩納村前兼久 32-1", desc: "招牌「沾著吃塔可餅」，酥脆餅皮包滿起司和燉肉；有午休時間15:00–17:00。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜恩納", name: "Shogun Burger (恩納村店)", addr: "恩納村名嘉真 2199-1", desc: "知名鐵板純黑毛和牛漢堡，推奶昔（Milkshake）。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜今歸仁", name: "玉城天ぷら (Tamashiro Tempura)", addr: "今歸仁村今泊 3318-1", desc: "百圓現炸天婦羅，推花生豆腐天婦羅、白身魚、紅芋；近美麗海水族館，週一二公休。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜古宇利島", name: "Airando Fiji Restaurant & Cafe", addr: "今歸仁村古宇利 294-1", desc: "古宇利島斐濟料理，大面景觀窗可眺望古宇利大橋海景，推斐濟椰香鮮蝦咖哩（¥3,245）。" },
+      { cat: "餐廳美食", region: "北部", area: "北部｜本部", name: "One Eighty South (180° South)", addr: "本部町（美麗海水族館旁山林內）", desc: "水族館周邊早午餐，平日09:00、週末08:00營業，主推起司乳酪三明治，非住客也能用餐。" },
+
+      // === 2_甜點與咖啡 (17) ===
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "POLE SUGAR (ポールシュガー)", addr: "那霸市久米", desc: "無農藥島香蕉製作的炸甜甜球，推浸泡黑糖蜜的「濕潤版」。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Crêpe no Mori (クレープの森)", addr: "那霸市安里 48 (巷弄內)", desc: "隱身住宅區的手作無添加鮮奶油可麗餅；距國際通步行10–15分，週一五公休，備有24H販賣機。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Mille Mele 蘋果派", addr: "那霸國際通 / 機場國內線 2F", desc: "世界冠軍現烤卡士達蘋果派；回國前可直接在機場店購買。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Kouign (クロワッサンのお店 クイニー)", addr: "那霸市首里末吉町 1-187-8", desc: "可頌專賣店（約¥220/個），推奶油布蕾與肉桂捲；週日、週一公休，完售即打烊。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Midnight Sweets", addr: "那霸市久茂地 3-29-65", desc: "國際通內開到凌晨1點的深夜甜點吧，推抹茶舒芙蕾與紫薯口味。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "西町のパン屋 BLEDOR", addr: "那霸市西 1-20-1 (Loisir Hotel 1F)", desc: "飯店1樓質感麵包店，招牌吐司口感柔軟如翻書般一層層撕開。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "シーサーパン MIA 本店 (風獅爺麵包)", addr: "那霸市牧志 3-13-59（國際通小巷）", desc: "立體風獅爺造型現烤麵包（¥500/個），推紅芋、卡士達、紅豆、起司、巧克力；11:00–19:00，只收現金。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Cat Café MOFF 沖繩國際通店", addr: "那霸市久茂地（國際通）", desc: "Google 4.9星高評價貓咪咖啡廳，環境極乾淨無異味，貓咪親人可互動（11:00開始）。" },
+      { cat: "甜點咖啡", region: "中部", area: "中部｜讀谷", name: "Banta Cafe (星野集團)", addr: "中頭郡讀谷村儀間 560", desc: "星野集團旗下的全沖繩最大海景咖啡廳，坐擁絕美海岸視野。" },
+      { cat: "甜點咖啡", region: "中部", area: "中部｜北谷", name: "ZHYVAGO COFFEE CLUB", addr: "北谷町美濱 9-19 (2F)", desc: "美國村美式工業風咖啡新店，招牌黃杯、特調與紅芋起司蛋糕；營業至23:00全年無休。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜名護", name: "PANCHORI-NA (パンチョリーナ)", addr: "名護市大中 3-2-23", desc: "藏在名護市的在地超人氣麵包店，小小一間卻有滿滿麵包海，每種口味都好吃。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜名護", name: "星巴克 (名護21世紀之森公園店)", addr: "名護市宮里 2-2-1", desc: "緊鄰海邊公園的獨棟絕美海景星巴克，自駕往北部絕佳休息站。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜今歸仁", name: "The Sinmay", addr: "今歸仁村住宅區內", desc: "隱身北部住宅區小木屋咖啡廳，傳統大灶柴火炒豆、現場現刨黑糖塊（10:00–16:30）。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "Gajumaru Rock", addr: "沖繩北部海邊", desc: "北部隱藏景點，擁有超美海邊鞦韆；必吃外酥內焦、淋上黑糖醬的法式吐司。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "Shinmei Coffee", addr: "沖繩北部自駕路線", desc: "特色現刨生黑糖咖啡很濃郁，適合作為北部自駕中繼站。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "FIFI PARLOR", addr: "沖繩北部海邊", desc: "太空船外型的可愛海景咖啡廳，全室外海景座位，招牌是吉拿棒。" },
+      { cat: "甜點咖啡", region: "全島", area: "沖繩在地", name: "Mantandou Patisserie (まんたんどう)", addr: "沖繩在地泡芙專賣店", desc: "手工現灌爆漿泡芙專賣店（Google 4.8星）；平日限量60個、週末100個，售完即打烊。" },
+
+      // === 3_購物與必買 (15) ===
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "文化屋雜貨店", addr: "那霸市牧志（國際通上）", desc: "國際通好逛的復古特色雜貨、伴手禮與限定零食小東西。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Junkudo 書店 那霸店 (B1F)", addr: "那霸市牧志 1-19-29", desc: "大型書店地下一樓設有豐富的扭蛋區與特色文具選品，好逛好挖寶。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "SPORTS DEPO (那霸天久店)", addr: "那霸市天久 1-2-1", desc: "大型運動用品店，On 昂跑、HOKA 鞋款齊全；出示折扣條碼＋護照享免稅再打95折。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "たじま屋 (NAHA MAIN PLACE 1F)", addr: "那霸市おもろまち 4-4-9", desc: "新都心百貨內，日本吉田 Porter 包款式多且價格親民。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Capsule Jungle 國際通店", addr: "那霸市牧志（一蘭拉麵旁）", desc: "國際通大型扭蛋專門店，高達1,016台扭蛋機，含多款沖繩限定扭蛋（09:00–22:00）。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Union 超市 (赤嶺店)", addr: "那霸市赤嶺 2-1-3", desc: "24小時全年無休在地平價超市，熟食與伴手禮便宜1–2成；距機場僅一站，僅收現金。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "那霸機場 2 樓「YUINICHI STREET」結日大街", addr: "那霸機場國內/國際線 2F 連通道", desc: "集結辻利抹茶、塩屋雪鹽冰、oHacorté水果塔、Bic Camera、無印與藥妝；千萬別太早過安檢。" },
+      { cat: "購物必買", region: "南部", area: "南部｜豐見城", name: "iias 沖繩豐崎 & ASHIBINAA Outlet", addr: "豐見城市豐崎 3-35 / 1-188", desc: "離機場最近購物區：ASHIBINAA 國際品牌3–7折；iias 結合海景、LOFT、DMM水族館與恐龍樂園。" },
+      { cat: "購物必買", region: "中部", area: "中部｜浦添", name: "PARCO CITY 浦添西海岸", addr: "浦添市西洲 3-1-1", desc: "沖繩品牌最多海邊購物中心，含 FREAK'S STORE 聯名潮牌、古著、松本清與海景美食街。" },
+      { cat: "購物必買", region: "中部", area: "中部｜浦添", name: "2nd STREET 浦添 58 號店", addr: "浦添市港川 255", desc: "沖繩最大規模二手挖寶店，商品種類豐富價格親民；建議早上開店就來選擇最多。" },
+      { cat: "購物必買", region: "中部", area: "中部｜北中城", name: "永旺夢樂城沖繩來客夢 (AEON MALL)", addr: "北中城村ライカム 1", desc: "沖繩最大購物商場，日系品牌集中、有沖繩唯一 POKÉMON STORE；善用 Bic Camera 與 JCB 優惠。" },
+      { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "3COINS 充電式真空壓縮機", addr: "永旺夢樂城等 3COINS 分店", desc: "僅需充電即可快速抽真空壓縮行李衣物（主機¥1,000、壓縮袋3入¥300）；極易缺貨看到快買。" },
+      { cat: "購物必買", region: "北部", area: "北部｜名護", name: "あけみおてらす 森の棟 & scape general store", addr: "名護市宮里 2-1-1", desc: "文青選物店，主打琉球玻璃、陶器與原創服飾。" },
+      { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "唐吉訶德 店員推薦必買清單", addr: "那霸國際通店等各分店", desc: "店員私藏推薦：Old Spice 經典體香膏、ELLISS微脂體維他命C粉、小林製藥溫感耳塞。" },
+      { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "WORKMAN / WORKMAN Plus", addr: "沖繩多間分店", desc: "日本高CP值機能服飾，推秋冬 XShelter 斷熱系列外套。" },
+
+      // === 4_景點與體驗 (16) ===
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "Churasun6 Okinawa (歌舞秀)", addr: "那霸市牧志（國際通）", desc: "熱血精彩的日本大型歌舞娛樂秀，可近距離與舞者互動（Klook 可訂票）。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "「首里 結いの灯」龍潭燈光秀", addr: "那霸市首里當藏町", desc: "紀念首里城正殿復原的夜間點燈秀，湖面倒影極美。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "首里達摩寺（西來院）", addr: "那霸市首里赤田町 1-5-1", desc: "紅色鳥居長廊與可愛透明達摩/書包御守，廟前有免費停車場；持 FunPASS 可換小金包。" },
+      { cat: "景點體驗", region: "全島", area: "全島｜各神社", name: "沖繩必買特色御守巡禮", addr: "護國神社 / 水族館 / 沖宮 / 波上宮", desc: "12生肖御守(護國神社)、鯨鯊御守(美麗海水族館)、寵物御守(沖宮)、書包/透明達摩御守(達摩寺)。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "榮町市場", addr: "那霸市安里（安里站旁）", desc: "白天為昭和懷舊傳統菜市場，夜晚化身為巷弄居酒屋與文青小酒館聚落。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "那霸松山（夜生活區）", addr: "那霸市松山", desc: "沖繩規模最大大人系夜城，聚集無數居酒屋與深夜食堂；深夜人潮較複雜需注意安全。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜糸滿", name: "糸滿和平燈飾節", addr: "糸滿市西崎町 1-6-15 (美美海灘)", desc: "冬季限定「光之王國」美美海灘燈海＋解謎遊戲，跨年夜延長至24:00。" },
+      { cat: "景點體驗", region: "中部", area: "中部｜浦添", name: "里濱海灘 (卡米吉)", addr: "浦添市海岸線", desc: "烏龜形狀大石的海岸秘境，保有高透明度海水與潮間帶生態（建議穿防滑鞋）。" },
+      { cat: "景點體驗", region: "中部", area: "中部｜浦添", name: "浦添城跡（二戰鋼鋸嶺）", addr: "浦添市仲間 2-53-1", desc: "電影《鋼鐵英雄》真實戰場遺址，可眺望浦添市區與海景；需爬階梯，紀念碑旁鄰近墓園。" },
+      { cat: "景點體驗", region: "中部", area: "中部｜讀谷", name: "渡具知海灘 (トグチビーチ)", addr: "中頭郡讀谷村字渡具知 228", desc: "擁有可愛蘑菇狀奇岩的海邊秘境，宛如明信片直輸，遊客較少、步調悠閒。" },
+      { cat: "景點體驗", region: "北部", area: "北部｜恩納", name: "青之洞窟屋 (真榮田岬潛水)", addr: "恩納村真榮田 469-1", desc: "浮潛＋潛水套裝優惠方案約¥11,000，店裡常駐中文教練，適合無經驗新手與親子。" },
+      { cat: "景點體驗", region: "北部", area: "北部｜國頭", name: "山原野生生物保護中心 (Ufugi自然館)", addr: "國頭村比地 263-1", desc: "介紹沖繩北部山原豐富生態，可買到超酷的立體動物造型磁鐵（¥500，入場費¥300）。" },
+      { cat: "景點體驗", region: "北部", area: "北部｜名護", name: "嘉津宇岳 (Katsuu-dake)", addr: "名護市勝山", desc: "適合輕健行的山岳，約30分鐘即可登頂俯瞰絕美山海景色，秋高氣爽時節非常推薦。" },
+      { cat: "景點體驗", region: "北部", area: "北部｜本部", name: "美麗海水族館「黑潮之海」後台導覽", addr: "本部町石川 424", desc: "走進鯨鯊水槽正上方幕後看飼育日常（¥2,000/人）；僅限事前線上預約、須穿包覆防滑鞋。" },
+      { cat: "景點體驗", region: "北部", area: "北部｜本部", name: "本部元氣村 海豚互動體驗", addr: "本部町字浜元 410", desc: "近距離摸海豚、玩遊戲，近水族館可排同天順遊；務必提前預約。" },
+      { cat: "景點體驗", region: "全島", area: "全島｜世界遺產", name: "沖繩 5 座百名城「合體御城印」", addr: "首里 / 中城 / 勝連 / 座喜味 / 今歸仁", desc: "集齊沖繩5座世界遺產百名城的御城印，橫向拼起來可合成一幅完整風景畫。" },
     ];
 
     // 沖繩雨天備案清單（依地區精選 6 個）
@@ -1295,26 +1549,52 @@
     let privateItems = [];
     let customBackups = [];
     let activeMoreSub = "food";
+    let excelCatFilter = "all";
+    let excelRegionFilter = "all";
+    let excelSearchQuery = "";
     let addedFromBackupFlow = false;
     let unsubscribers = [];
     let isDenied = false;
 
-    // 旅遊 TIPs 指南（退稅、自駕、文化默契、12 月沖繩提醒）
+    // 旅遊 TIPs 指南（2026 退稅新制與註冊快連、參拜神社、自駕、文化默契、12 月沖繩提醒）
     const TRAVEL_TIPS = [
       {
-        title: "🛍️ 日本退稅方式與注意事項（含 2026 新制提醒）",
+        title: "🛍️ 2026 日本新制退稅教學＆官方註冊快連",
         open: true,
+        steps: [
+          "1️⃣ 出發前註冊 Visit Japan Web：建立帳號並登錄護照、航班與住宿資料，取得入境與海關申報 QR Code。",
+          "2️⃣ 抵日通關後生成「免稅 QR Code」：登入 Visit Japan Web →「在日本停留期間的手續」→ 掃描護照內頁海關「上陸許可貼紙」即可綁定。",
+          "3️⃣ 購物結帳出示 QR Code（2026/11 新制）：先付含稅總價，出示 VJW 免稅 QR 讓店家登錄購買紀錄，務必保留購物收據（已取消強制密封袋，但境內仍不可拆用）。",
+          "4️⃣ 離境於那霸機場辦理退稅：於託運行李前備好護照、收據與免稅品，在機場 KIOSK 或線上完成海關查驗，稅金將自動刷退至信用卡或電子帳戶。"
+        ],
         items: [
-          "單日同一家免稅店消費滿 ¥5,000（未稅）即可辦理退稅，結帳務必出示【護照正本】（手機照片或影本皆不接受）。",
-          "藥妝、零食、保養品等消耗品若裝入專用密封免稅袋，在離開日本前【不可拆封】，請保持密封直到出境。",
-          "2026 年 11 月起日本推動「先含稅結帳、離境於機場查驗後退稅」新制，請依各店家現場公告流程辦理，回程務必提早抵那霸機場預留退稅／查驗時間。",
-          "超過 100ml 的液體、凝膠、防曬乳或酒類免稅品，務必放進【託運行李】不可手提上機。",
-          "藥妝店、唐吉訶德、Aeon Rycom 的 KOJIMA×Bic Camera 常可疊加「免稅 10% + 優惠券」，結帳前先找好折價券條碼。"
+          "退稅門檻：單日同一家免稅店消費滿 ¥5,000（未稅）。超過 100ml 的液體、凝膠、防曬乳或酒類免稅品務必放入【託運行李】。",
+          "安全提醒：Visit Japan Web 為日本數位廳免費網頁服務（無官方 App），請務必認明官方網址，勿下載任何付費山寨 App！",
+          "藥妝店、唐吉訶德、Aeon Rycom 的 KOJIMA×Bic Camera 與 Sports Depo 皆可留意免稅與店家電子優惠券疊加。"
+        ],
+        links: [
+          { label: "🌐 Visit Japan Web 官方註冊／登入（繁體中文）", url: "https://vjw-lp.digital.go.jp/zh-hant/" },
+          { label: "📖 日本觀光廳 Tax-Free 官方說明", url: "https://www.mlit.go.jp/kankocho/tax-free/en/index.html" },
+          { label: "👟 On 瑞士跑鞋 日本門市查詢", url: "https://www.on.com/ja-jp/stores" }
+        ],
+      },
+      {
+        title: "⛩️ 日本神社參拜教學（琉球八社＆達摩寺必看）",
+        open: true,
+        steps: [
+          "1️⃣ 過鳥居先一鞠躬：鳥居象徵神域界線，進入前輕鞠一躬；走參道請靠左或靠右，把正中央「正中（神明通道）」留出來。",
+          "2️⃣ 手水舍淨身（1 杓水 5 步驟）：右手拿杓洗左手 → 換左手拿杓洗右手 → 倒水至左手掌漱口（切勿以口就杓）→ 再洗左手 → 立起杓柄用剩水洗柄後放回。",
+          "3️⃣ 參拜標準「二禮二拍手一禮」：輕投賽錢（¥5 日圓「ご縁」最吉利）→ 輕搖鈴 → 深鞠躬 2 次 → 拍手 2 次（右手略退半指節，拍完雙手合掌默念姓名與心願）→ 深鞠躬 1 次。"
+        ],
+        items: [
+          "【神社 vs 寺廟最重要差別】：Day 2 波上宮・天久宮、Day 3 沖宮、Day 6 普天滿宮是「神社」，要二禮二拍手一禮；Day 3 西來院「達摩寺」是佛教寺院，雙手合十靜默鞠躬即可，千萬不要拍手！",
+          "抽籤（おみくじ）若抽到凶籤，可將籤紙綁在神社指定的結籤處，好籤則隨身帶回作紀念。",
+          "御守、御朱印、御城印請在參拜完畢後再領取，記得準備 ¥300–¥500 現金零錢。"
         ],
       },
       {
         title: "🚗 沖繩右駕自駕注意事項（12/18–22 適用）",
-        open: true,
+        open: false,
         items: [
           "取車必備三寶：【台灣駕照正本 ＋ 駕照日文譯本 ＋ 護照正本】，缺一不可。",
           "右駕順口溜：「左轉轉小彎、右轉轉大彎」、「方向燈在方向盤右側、雨刷在左側」（轉彎前常不小心開到雨刷很正常！）。",
@@ -1333,7 +1613,7 @@
           "日本習慣「不邊走邊吃」，在國際通或市場買小吃後請在攤位旁或指定座位區吃完再離開；一般餐廳通常一人需點一份主餐。",
           "日本無小費文化（已事先預約小費券的 Churasun 6 舞孃秀除外）；結帳時請把現金或信用卡放在櫃檯「零錢托盤」上，不要直接塞進店員手中。",
           "街頭與景點幾乎沒有垃圾桶，建議隨身帶一個小塑膠袋裝垃圾，帶回超商或飯店分類丟棄（可燃／寶特瓶／鋁罐）。",
-          "參拜神社（波上宮、普天滿宮、沖宮）時，走參道兩側把正中央留給神明；本殿正前方勿直接拍攝神明祭壇；小店內拍照前建議先禮貌詢問。"
+          "本殿正前方勿直接拍攝神明祭壇；小店內拍照前建議先禮貌詢問。"
         ],
       },
       {
@@ -1659,6 +1939,11 @@
       switchMoreSub("tips");
     });
 
+    document.getElementById("btn-jump-excel").addEventListener("click", () => {
+      switchTab("more");
+      switchMoreSub("excel");
+    });
+
     /* =========================================================================
        📊 TAB 1: 總覽、倒數、即時天氣、匯率、飯店司機全螢幕
        ========================================================================= */
@@ -1667,10 +1952,84 @@
       if (dashboardInited) return;
       dashboardInited = true;
       renderCountdown();
+      renderFlightStatus();
+      setInterval(renderFlightStatus, 60000);
       initCurrencyConverter();
       renderHotels();
       renderBackupsAndChecklist();
     }
+
+    // 航班動態計算（去程 MM930 / 回程 IT231）
+    function renderFlightStatus() {
+      const now = Date.now();
+      const flights = [
+        {
+          prefix: "out",
+          checkinMs: new Date("2026-12-15T16:00:00+08:00").getTime(),
+          departMs: new Date("2026-12-15T18:20:00+08:00").getTime(),
+          arriveMs: new Date("2026-12-15T20:50:00+09:00").getTime(),
+          durationLabel: "航程 1h 30m",
+        },
+        {
+          prefix: "in",
+          checkinMs: new Date("2026-12-23T07:00:00+09:00").getTime(),
+          departMs: new Date("2026-12-23T09:45:00+09:00").getTime(),
+          arriveMs: new Date("2026-12-23T10:20:00+08:00").getTime(),
+          durationLabel: "航程 1h 35m",
+        },
+      ];
+
+      flights.forEach((f) => {
+        const statusEl = document.getElementById(`flight-${f.prefix}-status`);
+        const subEl = document.getElementById(`flight-${f.prefix}-substatus`);
+        const barEl = document.getElementById(`flight-${f.prefix}-progress-bar`);
+        const planeEl = document.getElementById(`flight-${f.prefix}-plane`);
+        if (!statusEl || !subEl || !barEl || !planeEl) return;
+
+        let statusText = "";
+        let badgeCls = "";
+        let subText = f.durationLabel;
+        let pct = 0;
+
+        if (now < f.checkinMs) {
+          const diffMs = f.departMs - now;
+          const days = Math.floor(diffMs / 86400000);
+          const hours = Math.floor((diffMs % 86400000) / 3600000);
+          const mins = Math.floor((diffMs % 3600000) / 60000);
+          statusText = days > 0 ? `⏳ 還有 ${days} 天 ${hours} 時` : `⏳ 距離起飛 ${hours}h ${mins}m`;
+          badgeCls = "bg-slate-100 text-slate-600";
+          pct = 0;
+        } else if (now >= f.checkinMs && now < f.departMs) {
+          const minsLeft = Math.max(1, Math.ceil((f.departMs - now) / 60000));
+          statusText = "🛫 報到登機中";
+          badgeCls = "bg-amber-100 text-amber-800 animate-pulse";
+          subText = `距起飛剩 ${minsLeft} 分鐘`;
+          pct = 15;
+        } else if (now >= f.departMs && now < f.arriveMs) {
+          pct = Math.min(96, Math.max(18, Math.round(((now - f.departMs) / (f.arriveMs - f.departMs)) * 100)));
+          const minsLeft = Math.max(1, Math.ceil((f.arriveMs - now) / 60000));
+          statusText = `✈️ 飛行中 ${pct}%`;
+          badgeCls = "bg-emerald-100 text-emerald-700";
+          subText = `距降落約 ${minsLeft} 分鐘`;
+        } else {
+          statusText = "✅ 已順利抵達";
+          badgeCls = "bg-ocean-100 text-ocean-800";
+          subText = "行程圓滿抵達";
+          pct = 100;
+        }
+
+        statusEl.textContent = statusText;
+        statusEl.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}`;
+        subEl.textContent = subText;
+        barEl.style.width = `${pct}%`;
+        planeEl.style.left = `${pct}%`;
+      });
+    }
+
+    document.getElementById("btn-refresh-flight").addEventListener("click", () => {
+      renderFlightStatus();
+      showToast("已更新航班即時狀態 ✈️");
+    });
 
     function renderCountdown() {
       const now = new Date();
@@ -1921,7 +2280,7 @@
               ? "bg-ocean-600 text-white border-ocean-600 shadow-md shadow-ocean-600/20"
               : "bg-white text-slate-600 border-slate-200 hover:border-ocean-300"
           }">
-            <div class="text-xs font-extrabold leading-none">Day ${m.day}</div>
+            <div class="text-xs font-extrabold leading-none">${m.emoji} Day ${m.day}</div>
             <div class="text-[10px] mt-1 ${active ? "text-ocean-100" : "text-slate-400"}">${m.short} · ${count}</div>
           </button>
         `;
@@ -1941,6 +2300,7 @@
       const dayItems = itineraryItems.filter((it) => Number(it.day) === selectedDay);
 
       document.getElementById("day-banner-title").textContent = `DAY ${meta.day}｜${meta.date}`;
+      document.getElementById("day-banner-theme").textContent = `${meta.emoji} ${meta.theme}`;
       document.getElementById("day-banner-subtitle").textContent = meta.subtitle;
       document.getElementById("day-item-count").textContent = `${dayItems.length} 項行程`;
 
@@ -1968,6 +2328,29 @@
       listEl.innerHTML = dayItems.map((item) => {
         const style = CATEGORY_STYLES[item.category] || CATEGORY_STYLES["景點"];
         const mapSearch = item.mapQuery?.trim() ? item.mapQuery : `${item.title} 沖縄`;
+        const guide = findSpotGuide(item);
+        const guideHtml = guide
+          ? `
+            <details class="group mt-2.5 rounded-2xl bg-ocean-50/60 border border-ocean-100/90 px-3 py-2">
+              <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none text-[11px] font-extrabold text-ocean-800">
+                <span>📖 景點簡介＆必看亮點</span>
+                <span class="text-ocean-500 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-ocean-100/80 space-y-1.5">
+                <p class="text-[11px] text-slate-700 leading-relaxed">${escapeHtml(guide.intro)}</p>
+                <div class="space-y-1">
+                  ${guide.highlights.map((h) => `
+                    <div class="flex items-start gap-1.5 text-[11px] text-ocean-900 font-medium leading-snug">
+                      <span class="shrink-0">✨</span>
+                      <span>${escapeHtml(h)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </details>
+          `
+          : "";
+
         return `
           <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5 transition">
             <div class="flex items-start justify-between gap-2">
@@ -1987,6 +2370,7 @@
             <div>
               <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h3>
               ${item.notes ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(item.notes)}</p>` : ""}
+              ${guideHtml}
             </div>
 
             <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-100">
@@ -2490,7 +2874,7 @@
       document.getElementById("more-panel-food").innerHTML =
         foodCustomHtml +
         FOOD_AND_SHOPPING_BACKUPS.map((section) => {
-          const isShoppingGroup = section.group.includes("小店");
+          const isShoppingGroup = section.group.includes("小店") || section.group.includes("品牌") || section.group.includes("百貨");
           const defaultCat = isShoppingGroup ? "購物" : "美食";
           return `
             <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5">
@@ -2629,26 +3013,177 @@
     }
 
     function renderTravelTips() {
-      document.getElementById("more-panel-tips").innerHTML = TRAVEL_TIPS.map((section) => `
-        <details ${section.open ? "open" : ""} class="group bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
-          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
-            <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(section.title)}</h3>
-            <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">▾</span>
-          </summary>
-          <ul class="mt-3 pt-3 border-t border-slate-100 space-y-2">
-            ${section.items.map((line) => `
-              <li class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
-                <span class="text-ocean-500 font-bold mt-0.5 shrink-0">•</span>
-                <span>${escapeHtml(line)}</span>
-              </li>
-            `).join("")}
-          </ul>
-        </details>
-      `).join("");
+      document.getElementById("more-panel-tips").innerHTML = TRAVEL_TIPS.map((section) => {
+        const stepsHtml = section.steps?.length
+          ? `<div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              ${section.steps.map((s) => `
+                <div class="p-2.5 rounded-2xl bg-ocean-50/70 border border-ocean-100 text-xs text-slate-700 font-medium leading-relaxed">
+                  ${escapeHtml(s)}
+                </div>
+              `).join("")}
+            </div>`
+          : "";
+
+        const itemsHtml = section.items?.length
+          ? `<ul class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+              ${section.items.map((line) => `
+                <li class="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
+                  <span class="text-ocean-500 font-bold mt-0.5 shrink-0">•</span>
+                  <span>${escapeHtml(line)}</span>
+                </li>
+              `).join("")}
+            </ul>`
+          : "";
+
+        const linksHtml = section.links?.length
+          ? `<div class="mt-3 pt-3 border-t border-slate-100 space-y-1.5">
+              ${section.links.map((lk) => `
+                <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold transition">
+                  <span>${escapeHtml(lk.label)}</span>
+                  <span class="text-ocean-300 shrink-0">開啟 ↗</span>
+                </a>
+              `).join("")}
+            </div>`
+          : "";
+
+        return `
+          <details ${section.open ? "open" : ""} class="group bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+            <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+              <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(section.title)}</h3>
+              <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            ${stepsHtml}
+            ${itemsHtml}
+            ${linksHtml}
+          </details>
+        `;
+      }).join("");
     }
+
+    const EXCEL_CAT_STYLES = {
+      "餐廳美食": { badge: "bg-amber-50 text-amber-800 border-amber-200", emoji: "🍖", itinCat: "美食" },
+      "甜點咖啡": { badge: "bg-pink-50 text-pink-700 border-pink-200", emoji: "🍰", itinCat: "美食" },
+      "購物必買": { badge: "bg-violet-50 text-violet-700 border-violet-200", emoji: "🛍️", itinCat: "購物" },
+      "景點體驗": { badge: "bg-sky-50 text-sky-700 border-sky-200", emoji: "🏝️", itinCat: "景點" },
+    };
+
+    function renderExcelDatabase() {
+      const q = excelSearchQuery.trim().toLowerCase();
+      const filtered = EXCEL_DATABASE.filter((item) => {
+        if (excelCatFilter !== "all" && item.cat !== excelCatFilter) return false;
+        if (excelRegionFilter !== "all" && item.region !== excelRegionFilter) return false;
+        if (q) {
+          const hay = `${item.name} ${item.area} ${item.addr} ${item.desc}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("excel-count-label").textContent = `顯示 ${filtered.length} / ${EXCEL_DATABASE.length} 筆`;
+      const listEl = document.getElementById("excel-list");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-soft space-y-2">
+            <div class="text-3xl">🔍</div>
+            <p class="text-sm font-bold text-slate-700">找不到符合條件的攻略項目</p>
+            <button id="btn-reset-excel-filter" type="button" class="mt-2 px-4 py-2 rounded-xl bg-ocean-600 text-white text-xs font-bold active:scale-95 transition">
+              清除所有篩選條件
+            </button>
+          </div>
+        `;
+        document.getElementById("btn-reset-excel-filter")?.addEventListener("click", () => {
+          excelCatFilter = "all";
+          excelRegionFilter = "all";
+          excelSearchQuery = "";
+          document.getElementById("excel-search").value = "";
+          updateExcelFilterButtons();
+          renderExcelDatabase();
+        });
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const st = EXCEL_CAT_STYLES[item.cat] || EXCEL_CAT_STYLES["景點體驗"];
+        const mapQuery = `${item.name} ${item.addr} 沖縄`;
+        const notesText = `${item.addr ? "📍 " + item.addr + "\n" : ""}${item.desc}`;
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border ${st.badge}">${st.emoji} ${escapeHtml(item.cat)}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(item.area)}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.name)}</h4>
+            <p class="text-[11px] font-semibold text-ocean-700">📍 ${escapeHtml(item.addr)}</p>
+            <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.desc)}</p>
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+              <a href="${buildMapsUrl(mapQuery)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-ocean-700 text-[11px] font-bold hover:bg-ocean-50 transition">
+                🗺️ Google 地圖
+              </a>
+              <button type="button"
+                data-add-title="${escapeHtml(item.name)}"
+                data-add-cat="${st.itinCat}"
+                data-add-query="${escapeHtml(mapQuery)}"
+                data-add-notes="${escapeHtml(notesText)}"
+                class="btn-excel-to-itin px-2.5 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-[11px] font-bold transition">
+                ➕ 加入行程
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-excel-to-itin").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openItineraryModal(null, {
+            title: btn.dataset.addTitle,
+            category: btn.dataset.addCat,
+            mapQuery: btn.dataset.addQuery,
+            notes: btn.dataset.addNotes,
+          });
+        });
+      });
+    }
+
+    function updateExcelFilterButtons() {
+      document.querySelectorAll(".excel-cat-btn").forEach((b) => {
+        const active = b.dataset.excelCat === excelCatFilter;
+        b.className = `excel-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+          active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
+        }`;
+      });
+      document.querySelectorAll(".excel-region-btn").forEach((b) => {
+        const active = b.dataset.excelRegion === excelRegionFilter;
+        b.className = `excel-region-btn shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+          active ? "bg-ocean-600 text-white" : "bg-ocean-50 text-ocean-800"
+        }`;
+      });
+    }
+
+    document.querySelectorAll(".excel-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        excelCatFilter = btn.dataset.excelCat;
+        updateExcelFilterButtons();
+        renderExcelDatabase();
+      });
+    });
+
+    document.querySelectorAll(".excel-region-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        excelRegionFilter = btn.dataset.excelRegion;
+        updateExcelFilterButtons();
+        renderExcelDatabase();
+      });
+    });
+
+    document.getElementById("excel-search").addEventListener("input", (e) => {
+      excelSearchQuery = e.target.value;
+      renderExcelDatabase();
+    });
 
     function renderBackupsAndChecklist() {
       renderBackupsLists();
+      renderExcelDatabase();
       renderTravelTips();
       renderChecklist();
     }
@@ -2657,11 +3192,11 @@
       activeMoreSub = sub;
       document.querySelectorAll(".more-sub-btn").forEach((b) => {
         const active = b.dataset.moreSub === sub;
-        b.className = `more-sub-btn py-2 rounded-xl text-xs transition ${
+        b.className = `more-sub-btn py-2 rounded-xl text-[11px] transition ${
           active ? "font-extrabold bg-white text-slate-900 shadow-sm" : "font-bold text-slate-600"
         }`;
       });
-      ["food", "rainy", "tips", "checklist"].forEach((key) => {
+      ["food", "excel", "rainy", "tips", "checklist"].forEach((key) => {
         document.getElementById(`more-panel-${key}`).classList.toggle("hidden", key !== sub);
       });
       document.getElementById("backup-action-bar").classList.toggle("hidden", sub !== "food" && sub !== "rainy");
