@@ -6,18 +6,19 @@
   <meta name="theme-color" content="#0F766E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OKI '26" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%230891B2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='74' font-size='64' text-anchor='middle'%3E%F0%9F%8F%9D%EF%B8%8F%3C/text%3E%3Ctext x='64' y='110' font-family='sans-serif' font-weight='800' font-size='22' fill='white' text-anchor='middle'%3EOKI '26%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F766E'/%3E%3Cstop offset='100%25' stop-color='%230891B2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='74' font-size='64' text-anchor='middle'%3E%F0%9F%8F%9D%EF%B8%8F%3C/text%3E%3Ctext x='64' y='110' font-family='sans-serif' font-weight='800' font-size='22' fill='white' text-anchor='middle'%3EOKI '26%3C/text%3E%3C/svg%3E" />
   <title>OKI '26｜Island Christmas Escape 沖繩共享旅遊助手</title>
 
   <!-- =========================================================================
-       🔧 【重要】請替換為您自己的 Firebase 專案設定 (firebaseConfig)
+       🔧 Firebase 專案設定（目前已綁定 oki-26 專案；日後更換旅程專案可由此替換）
        -------------------------------------------------------------------------
-       取得方式：
+       使用說明：
        1. 前往 Firebase Console (https://console.firebase.google.com/)
-       2. 進入專案設定 (Project Settings) → 您的應用程式 (Web App)
-       3. 複製 firebaseConfig 物件並覆蓋下方內容
-       4. 請確認已在 Firebase Console 啟用：
-          - Authentication → Sign-in method → Google 登入
-          - Firestore Database → 建立資料庫，並設定同行者白名單安全規則
+       2. 確認已啟用 Authentication → Sign-in method → Google 登入
+       3. 確認 Authorized domains 已加入部署網址（例如 *.github.io）
+       4. 確認 Firestore Database 已設定同行者 Email 白名單安全規則
        ========================================================================= -->
   <script>
     window.firebaseConfig = {
@@ -107,6 +108,9 @@
     }
     .animate-fade-in {
       animation: fadeIn 0.22s ease-out forwards;
+    }
+    summary::-webkit-details-marker {
+      display: none;
     }
   </style>
 </head>
@@ -228,7 +232,7 @@
   <div id="screen-app" class="hidden min-h-screen max-w-md mx-auto bg-sand-50 shadow-2xl relative flex flex-col">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white/88 backdrop-blur-lg border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-lg border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="relative shrink-0">
           <img id="user-avatar" src="" alt="avatar" class="w-9 h-9 rounded-full object-cover ring-2 ring-ocean-100 bg-ocean-600 hidden" />
@@ -520,6 +524,151 @@
           </div>
         </div>
 
+        <!-- 自駕常用 Map Code 一鍵複製卡 -->
+        <details class="group bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+            <div class="flex items-center gap-2.5">
+              <span class="text-base">🧭</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">自駕常用 Map Code（10 景點）</h2>
+                <p class="text-[11px] text-slate-400">點選展開並一鍵複製輸入車機導航</p>
+              </div>
+            </div>
+            <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div id="mapcode-list" class="mt-3 pt-3 border-t border-slate-100 space-y-2"></div>
+          <p class="mt-2.5 text-[11px] text-slate-400 leading-relaxed">
+            💡 若車載導航不支援 <code class="bg-slate-100 px-1 rounded">*</code> 後兩碼，僅輸入左側主代碼即可導航。
+          </p>
+        </details>
+
+        <!-- 行前已知消費總表（固定試算，不隨匯率換算器變動） -->
+        <details class="group bg-white rounded-3xl p-4 shadow-soft border border-slate-100">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-base">💰</span>
+              <div class="min-w-0">
+                <h2 class="text-sm font-extrabold text-slate-900">行前已知消費總表（固定試算）</h2>
+                <p class="text-[11px] text-ocean-700 font-bold truncate">2 人合計 TWD 46,965｜每人 TWD 23,483</p>
+              </div>
+            </div>
+            <span class="shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs font-bold group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-100 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">✈️ 機票（樂桃 MM930＋虎航 IT231）</div>
+                <div class="text-[10px] text-slate-400">原幣 TWD 14,512</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 14,512</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 7,256 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🏨 12/15–18 那霸 GuestHouse Matsuyama</div>
+                <div class="text-[10px] text-slate-400">3 晚｜原幣 JPY 20,196</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">≈ TWD 4,241</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 2,121 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🏨 12/18–20 北谷 ホテルサンセットテラス</div>
+                <div class="text-[10px] text-slate-400">2 晚｜原幣 JPY 28,336</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">≈ TWD 5,951</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 2,975 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🏨 12/20–22 名護 ベストウェスタン</div>
+                <div class="text-[10px] text-slate-400">2 晚｜原幣 TWD 4,568</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 4,568</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 2,284 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🏨 12/22–23 那霸 每週海港景大廈飯店</div>
+                <div class="text-[10px] text-slate-400">1 晚｜原幣 USD 36.59</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">≈ TWD 1,189</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 595 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🚗 12/18–22 租車（TrustGo）</div>
+                <div class="text-[10px] text-slate-400">原幣 TWD 3,354</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 3,354</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 1,677 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">📶 eSIM 30G／10 天 ×2</div>
+                <div class="text-[10px] text-slate-400">原幣 TWD 770</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 770</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 385 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🎟️ FunPass（美麗海＋任選 4）×2</div>
+                <div class="text-[10px] text-slate-400">原幣 TWD 2,536</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 2,536</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 1,268 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">💃 Churasun 6（含小費券 10 張）×2</div>
+                <div class="text-[10px] text-slate-400">原幣 JPY 15,040</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">≈ TWD 3,158</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 1,579 / 人</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">🦈 鯨鯊共游（12/19 08:30 Top Marine）</div>
+                <div class="text-[10px] text-slate-400">原幣 TWD 6,686</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold text-slate-900">TWD 6,686</div>
+                <div class="text-[10px] text-ocean-700 font-semibold">TWD 3,343 / 人</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-ocean-50 border border-ocean-200/80 mt-2">
+              <span class="font-extrabold text-ocean-900">目前已知 10 項合計</span>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-ocean-900">TWD 46,965</div>
+                <div class="text-[11px] font-extrabold text-ocean-700">每人 TWD 23,483</div>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-relaxed pt-0.5">
+              固定參考匯率 1 JPY = 0.21 TWD、1 USD = 32.5 TWD（未含輕軌一日券、旅平險與當地花費）。
+            </p>
+          </div>
+        </details>
+
         <!-- 飯店資訊卡 (含全螢幕給司機看) -->
         <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-3">
           <div class="flex items-center justify-between">
@@ -617,7 +766,7 @@
         <div id="day-header-banner" class="bg-gradient-to-r from-ocean-700 to-cyan-700 text-white rounded-3xl px-4 py-3.5 shadow-md flex items-start justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="day-banner-title" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">DAY 1｜12/15（二）</span>
+              <span id="day-banner-title" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 border border-white/20">DAY 1｜12/15 (二)</span>
             </div>
             <div id="day-banner-theme" class="text-base font-extrabold mt-1.5 leading-snug">🌙 微醺降落・那霸之夜</div>
             <div id="day-banner-subtitle" class="text-xs text-ocean-100 font-medium mt-0.5">抵達沖繩・單軌進城・爐端燒宵夜</div>
@@ -673,6 +822,9 @@
             </div>
           </div>
         </div>
+
+        <!-- 旅伴公費統計與結算參考 -->
+        <div id="shared-settlement-card" class="hidden bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5"></div>
 
         <!-- 篩選 -->
         <div class="flex items-center justify-between">
@@ -743,7 +895,7 @@
             <div class="text-[11px] text-slate-400">自由新增名單，隨時一鍵加入行程！</div>
           </div>
           <button id="btn-add-backup" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
-            <span>＋ 新增備案</span>
+            <span>+ 新增備案</span>
           </button>
         </div>
 
@@ -1221,14 +1373,14 @@
     const DEFAULT_ITINERARY = [
       // DAY 1
       { day: 1, time: "18:20", title: "樂桃航空 MM930 起飛 → 抵達那霸", category: "交通", mapQuery: "那覇空港", notes: "最晚 16:00 抵達機場。20:50 抵達那霸機場，入境後搭乘單軌（ゆいレール）至県庁前駅。" },
-      { day: 1, time: "21:30", title: "入住 GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "12/15-17 連住三晚（JPY 20,196）。" },
+      { day: 1, time: "21:30", title: "入住 GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "12/15 － 12/18 連住 3 晚（JPY 20,196）。" },
       { day: 1, time: "22:00", title: "宵夜：鮮魚と囲炉裏 炉端のエリー", category: "美食", mapQuery: "鮮魚と囲炉裏 炉端のエリー 那覇", notes: "居酒屋、爐端燒宵夜首選（週三公休，大推開心果布丁）。\n備選宵夜：炉端焼き ちどり 那覇松山店【日本酒飲み放題】、鳥貴族、琉球海鮮 すし 浜焼 もんじゃ ほろろ。" },
 
       // DAY 2
       { day: 2, time: "08:30", title: "早餐：MORNING BOWLS NAMINOUE CAFE", category: "美食", mapQuery: "MORNING BOWLS NAMINOUE CAFE Okinawa", notes: "波之上附近人氣質感早餐碗咖啡廳。" },
       { day: 2, time: "09:30", title: "波上宮 & 波之上海灘", category: "景點", mapQuery: "波上宮 沖縄", notes: "琉球八社之首！必買超可愛「書包御守」，順遊波之上海灘。" },
       { day: 2, time: "11:30", title: "泊港漁市場（順遊天久宮）", category: "美食", mapQuery: "泊いゆまち 泊港魚市場", notes: "體驗當地海產、當日現撈漁獲與平價生魚片；可順遊琉球八社之一的「天久宮」。" },
-      { day: 2, time: "14:00", title: "國際通逛街＆小吃探訪", category: "購物", mapQuery: "那覇 国際通り", notes: "奇蹟的一哩！伴手禮、街邊小吃（詳見「備案清單」分頁的國際通完整攻略）、體驗工房スターランド、美麗海直營店抽鯨鯊娃娃、琉服體驗。" },
+      { day: 2, time: "14:00", title: "國際通逛街＆小吃探訪", category: "購物", mapQuery: "那覇 国際通り", notes: "奇蹟的一哩！伴手禮、街邊小吃（詳見「備案清單 → 🛍️ 精選」的國際通完整攻略）、體驗工房スターランド、美麗海直營店抽鯨鯊娃娃、琉服體驗。" },
       { day: 2, time: "20:00", title: "Churasun 6 舞孃歌舞秀", category: "體驗", mapQuery: "Churasun 6 沖縄 那覇", notes: "已預訂 ど迫力プラン(含小費券10張)×2（JPY 15,040）。20:00 開放入場，20:30 場次開演！" },
       { day: 2, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第二晚。" },
 
@@ -1265,7 +1417,7 @@
       { day: 6, time: "21:00", title: "入住：沖繩名護幸喜海灘貝斯特韋斯特飯店", category: "住宿", mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117", notes: "ベストウェスタン 沖縄幸喜ビーチ 連住兩晚（TWD 4,568）。" },
 
       // DAY 7
-      { day: 7, time: "07:30", title: "早餐：CAMEL SANDWICH & SMOOTHIE", category: "美食", mapQuery: "CAMEL SANDWICH & SMOOTHIE Okinawa", notes: "評價超高的好吃三明治與果昔！" },
+      { day: 7, time: "07:30", title: "早餐：CAMEL SANDWICH & SMOOTHIE", category: "美食", mapQuery: "CAMEL SANDWICH & SMOOTHIE 沖縄県国頭郡本部町浦崎278-1", notes: "本部町總店（07:00 開門），評價超高的好吃三明治與果昔！" },
       { day: 7, time: "08:30", title: "沖繩美麗海水族館（FunPass 兌換）", category: "景點", mapQuery: "沖縄美ら海水族館", notes: "08:30 入場\n09:00 黑潮探險開放\n09:30 鬼蝠魟餵食秀\n10:30 海豚劇場秀\n11:00 海龜餵食體驗" },
       { day: 7, time: "12:00", title: "備瀨福木林道", category: "景點", mapQuery: "備瀬のフクギ並木", notes: "可以租單車漫遊綠意盎然的福木林道與海邊。" },
       { day: 7, time: "13:15", title: "今歸仁城跡（視狀況前往）", category: "景點", mapQuery: "今帰仁城跡", notes: "世界遺產城跡，收集「御城印 IV」。" },
@@ -1273,7 +1425,7 @@
       { day: 7, time: "15:15", title: "古宇利海洋塔 ＆ 古宇利大橋", category: "景點", mapQuery: "古宇利オーシャンタワー", notes: "使用 FunPass 兌換門票，眺望古宇利大橋無敵海景。" },
       { day: 7, time: "17:00", title: "最美星巴克：名護21世紀之森公園あけみおてらす店", category: "美食", mapQuery: "スターバックス コーヒー 名護21世紀の森公園あけみおてらす店", notes: "看海喝咖啡放空小憩。" },
       { day: 7, time: "18:30", title: "晚餐：crab noodle 3.0 名護店", category: "美食", mapQuery: "crab noodle 3.0 名護", notes: "法式風格的沖繩琉球蕎麥麵，濃郁螃蟹風味！" },
-      { day: 7, time: "20:30", title: "返回住宿：名護幸喜海灘貝斯特韋斯特飯店", category: "住宿", mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117", notes: "名護第二晚。" },
+      { day: 7, time: "20:30", title: "返回住宿：沖繩名護幸喜海灘貝斯特韋斯特飯店", category: "住宿", mapQuery: "ベストウェスタン沖縄幸喜ビーチ 沖縄県名護市幸喜117", notes: "名護第二晚。" },
 
       // DAY 8
       { day: 8, time: "10:30", title: "早午餐：Beachy Okinawa（已預約 10:30）", category: "美食", mapQuery: "Beachy Okinawa", notes: "超厲害的龍蝦堡及精緻甜點，務必準時 10:30 抵達！" },
@@ -1283,7 +1435,7 @@
       { day: 8, time: "16:30", title: "瀨長島夕陽、飛機起降＆幸福鬆餅", category: "景點", mapQuery: "瀬長島ウミカジテラス", notes: "P.S. 視時間先將行李放至那霸飯店後，再前往瀨長島看夕陽、拍飛機起降、吃幸福鬆餅。" },
       { day: 8, time: "19:00", title: "TrustGo 還車", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "19:00 前加滿油歸還車輛（177-1 Yone, Tomigusuku）。" },
       { day: 8, time: "20:00", title: "晚餐：お肉の一心 壽喜燒 ＋ 最後採買", category: "美食", mapQuery: "お肉の一心 那覇", notes: "沖繩最後一晚豪華壽喜燒大餐，飯後藥妝/伴手禮最後採買！" },
-      { day: 8, time: "22:00", title: "入住：每週海港景大廈飯店 本館", category: "住宿", mapQuery: "沖縄ウィークリーハーバービューマンション 本館", notes: "那霸最後一晚（USD 36.59），明早 07:00 前抵機場。" },
+      { day: 8, time: "22:00", title: "入住：每週海港景大廈飯店（本館）", category: "住宿", mapQuery: "沖縄ウィークリーハーバービューマンション 本館", notes: "那霸最後一晚（USD 36.59），明早 07:00 前抵機場。" },
 
       // DAY 9
       { day: 9, time: "07:00", title: "抵達那霸機場 ＆ 必吃沖縄ミレメーレ蘋果派", category: "美食", mapQuery: "沖縄ミレメーレ 那覇空港店", notes: "最晚 07:00 抵達機場報到！必買必吃人生蘋果派「沖縄ミレメーレ那覇空港店」。" },
@@ -1312,22 +1464,22 @@
       {
         group: "🍡 國際通必吃小吃口袋名單",
         items: [
-          { name: "國際通屋台村", desc: "超過 20 間沖繩在地料理小攤，氣氛最棒的宵夜微醺去處", query: "国際通り屋台村" },
-          { name: "豬肉蛋飯糰 本店 (ポークたまごおにぎり)", desc: "牧志市場旁人氣始祖店，炸蝦、苦瓜口味必吃", query: "ポーたま 牧志市場店" },
-          { name: "福助の玉子焼き", desc: "超厚實爆汁現煎玉子燒與午餐肉玉子飯糰", query: "福助の玉子焼き 牧志" },
-          { name: "ふくぎや (FUKUGIYA) 年輪蛋糕", desc: "沖繩黑糖、紅芋、蜂蜜現烤人氣年輪蛋糕伴手禮", query: "ふくぎや 国際通り" },
-          { name: "Fontana Gelato 義式冰淇淋", desc: "沖繩紅芋、海鹽、雪鹽等在地手工義式冰淇淋", query: "Fontana Gelato 国際通り" },
-          { name: "第一牧志公設市場", desc: "一樓挑活海鮮、二樓代客料理，體驗最道地沖繩味", query: "第一牧志公設市場" },
-          { name: "一蘭 那霸國際通店 / 10円パン / 蛸屋本店", desc: "隨時嘴饞的拉麵、起司十元燒與章魚燒", query: "一蘭 那覇国際通り店" },
+          { name: "國際通屋台村", desc: "超過 20 間沖繩在地料理小攤，氣氛最棒的宵夜微醺去處。", query: "国際通り屋台村" },
+          { name: "豬肉蛋飯糰 本店 (ポークたまごおにぎり)", desc: "牧志市場旁人氣始祖店，炸蝦、苦瓜口味必吃。", query: "ポーたま 牧志市場店" },
+          { name: "福助の玉子焼き", desc: "超厚實爆汁現煎玉子燒與午餐肉玉子飯糰。", query: "福助の玉子焼き 牧志" },
+          { name: "ふくぎや (FUKUGIYA) 年輪蛋糕", desc: "沖繩黑糖、紅芋、蜂蜜現烤人氣年輪蛋糕伴手禮。", query: "ふくぎや 国際通り" },
+          { name: "Fontana Gelato 義式冰淇淋", desc: "沖繩紅芋、海鹽、雪鹽等在地手工義式冰淇淋。", query: "Fontana Gelato 国際通り" },
+          { name: "第一牧志公設市場", desc: "一樓挑活海鮮、二樓代客料理，體驗最道地沖繩味。", query: "第一牧志公設市場" },
+          { name: "一蘭 那霸國際通店 / 10円パン / 蛸屋本店", desc: "隨時嘴饞的拉麵、起司十元燒與章魚燒。", query: "一蘭 那覇国際通り店" },
         ],
       },
       {
         group: "🎁 國際通特色小店與必買清單",
         items: [
           { name: "美麗海水族館直營店（Umichurara）", desc: "不用跑北部也能抽超人氣「鯨鯊娃娃」一番賞！", query: "アンテナショップ うみちゅらら 国際通り" },
-          { name: "体験工房スターランド", desc: "特色手作紀念品小店", query: "体験工房スターランド 沖縄" },
-          { name: "琉服體驗（花彩 琉裝スタジオ / 琉装苑）", desc: "國際通周邊高評價琉球傳統服飾體驗店家", query: "琉装スタジオ 国際通り" },
-          { name: "必買伴手禮：沖繩石垣島辣油、沖繩海帶", desc: "國際通土產店與牧志市場周邊皆可入手", query: "国際通り 土産 沖縄" },
+          { name: "体験工房スターランド", desc: "特色手作紀念品小店。", query: "体験工房スターランド 沖縄" },
+          { name: "琉服體驗（花彩 琉裝スタジオ / 琉装苑）", desc: "國際通周邊高評價琉球傳統服飾體驗店家。", query: "琉装スタジオ 国際通り" },
+          { name: "必買伴手禮：沖繩石垣島辣油、沖繩海帶", desc: "國際通土產店與牧志市場周邊皆可入手。", query: "国際通り 土産 沖縄" },
         ],
       },
       {
@@ -1375,7 +1527,7 @@
       { keys: ["中城城跡"], intro: "護佐丸晚年修築的堅固山城（世界遺產），同時俯瞰太平洋與東海雙海景。", highlights: ["收集「御城印 III」，以無縫隙「相方積」石牆工藝著稱", "美國提督培里當年都曾盛讚其築城技術"] },
       { keys: ["Rycom", "來客夢"], intro: "沖繩規模數一數二的大型 Aeon 旗艦購物中心，從寶可夢、電器、扭蛋到戶外服飾一次買齊。", highlights: ["Pokémon Center Okinawa 沖繩限定風獅爺皮卡丘", "KOJIMA×Bic Camera、mont-bell、Workman Colors、3COINS+plus"] },
       { keys: ["東南植物樂園"], intro: "擁有日本最大亞歷山大椰林步道的熱帶植物園，冬季變身為獲獎無數的「沖繩南國燈飾」。", highlights: ["使用 FunPass 免費兌換門票！", "百萬顆光影燈海結合水上蓮花燈光秀，聖誕氛圍滿點"] },
-      { keys: ["CAMEL SANDWICH"], intro: "本部町前往美麗海水族館路上的高評價三明治專賣店，現烤酥脆吐司夾入滿滿配料。", highlights: ["招牌厚蛋培根／照燒雞肉熱壓三明治配現打果昔", "早起去水族館前外帶一份超方便"] },
+      { keys: ["CAMEL SANDWICH"], intro: "本部町總店（浦崎 278-1，07:00 開門，非北谷分店），前往美麗海水族館路上的高評價三明治專賣店，現烤酥脆吐司夾入滿滿配料。", highlights: ["招牌厚蛋培根／照燒雞肉熱壓三明治配現打果昔", "早起去水族館前外帶一份超方便"] },
       { keys: ["美麗海水族館", "美ら海"], intro: "以「黑潮之海」巨型水槽聞名世界，是沖繩北部絕對必訪的海洋殿堂。", highlights: ["FunPass 兌換門票！09:00 黑潮探險（從水槽正上方俯瞰鯨鯊）", "09:30 鬼蝠魟餵食秀、10:30 免費海豚劇場、11:00 海龜餵食"] },
       { keys: ["備瀨福木林道", "備瀬"], intro: "緊鄰水族館的百年古村落，超過兩萬棵防風福木交織成靜謐的綠色隧道。", highlights: ["租台腳踏車悠閒穿梭綠蔭大道，盡頭就是眺望伊江島的海灘", "電影般的林間光影非常好拍"] },
       { keys: ["今歸仁城跡"], intro: "琉球三山時代北山王的居城（世界遺產），蜿蜒如萬里長城般的雄偉石牆依山而建。", highlights: ["收集「御城印 IV」，城牆視野可望見翡翠海灣與伊平屋島", "石牆採用早期「野面積」堆疊，充滿原始粗獷感"] },
@@ -1390,7 +1542,7 @@
       { keys: ["泡瀨漁港", "泡瀬"], intro: "沖繩東海岸在地漁港直賣所，以平價海膽焗烤龍蝦定食聞名觀光圈與在地人之間。", highlights: ["「泡瀨之星」招牌海膽醬焗烤半尾／全尾龍蝦", "漁港旁還有生魚片與沖繩天婦羅可買"] },
       { keys: ["瀨長島", "瀬長島"], intro: "距離那霸機場僅 10 分鐘車程的白屋海景山坡聚落「Umikaji Terrace」，有小希臘之稱。", highlights: ["超近距離看飛機起降搭配金色大海夕陽", "必吃鬆軟入口即化的「幸福鬆餅」"] },
       { keys: ["お肉の一心"], intro: "那霸市久茂地 1-5-1 的高評價黑毛和牛壽喜燒／涮涮鍋專門店。", highlights: ["最後一晚豪華和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）", "油花細緻的壽喜燒沾生蛋液入口超幸福"] },
-      { keys: ["ミレメーレ", "蘋果派"], intro: "來自鎌倉、世界冠軍主廚監製的「人生蘋果派」名店，設於那霸機場 2F「YUINICHI STREET」結日大街！", highlights: ["千層酥皮＋卡士達＋焦糖蘋果塊，外酥內濃不膩口", "結日大街還有辻利抹茶、雪鹽冰與藥妝，記得別太早過安檢"] },
+      { keys: ["ミレメーレ", "蘋果派"], intro: "來自鎌倉、世界冠軍主廚監製的「人生蘋果派」名店，設於那霸機場 2F 國際線區域「YUINICHI STREET」結日大街（07:00–20:30）！", highlights: ["千層酥皮＋卡士達＋焦糖蘋果塊，外酥內濃不膩口", "結日大街還有辻利抹茶、雪鹽冰與藥妝，記得別太早過安檢"] },
     ];
 
     function findSpotGuide(item) {
@@ -1407,16 +1559,16 @@
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "豬肉の店 (豚肉の店)", addr: "那霸市牧志 1-3-67", desc: "超高CP值豬肉麵，料多實在含軟嫩豬肋排、豬大骨、三層肉與豬腳。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "沖繩魚太郎 (沖縄魚太郎)", addr: "那霸市牧志（國際通周邊）", desc: "鐵板煎魚排（¥1,300起）、牛排與龍蝦套餐，無刺適合長輩小孩。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "沖繩居酒屋 昭和村 (平和通店)", addr: "那霸市牧志 3-1-20 (3F)", desc: "每晚19:00–20:00有現場歌唱表演，店員親切、氣氛熱鬧的在地居酒屋。" },
-      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "ポークたまごおにぎり (牧志市場本店)", addr: "那霸市牧志 2-8-35", desc: "珀塔瑪豬肉蛋飯糰，沖繩必吃炸蝦、午餐肉飯糰，人氣極高。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "ポークたまごおにぎり (牧志市場本店)", addr: "那霸市牧志 2-8-35", desc: "豬肉蛋飯糰（ポーたま），沖繩必吃炸蝦、午餐肉飯糰，人氣極高。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Oniku no Isshin (お肉の一心)", addr: "那霸市久茂地 1-5-1", desc: "黑毛和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "島豚屋 (沖縄とんかつ食堂しまぶた屋)", addr: "那霸市久茂地 3-29-41", desc: "阿古豬專賣，可點炸豬排與涮涮鍋套餐；營業至23:00，適合晚班機抵達第一餐。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "潛水員牛排 (Sam's Anchor Inn)", addr: "那霸市久茂地（國際通店）", desc: "船艙主題鐵板燒牛排，主廚現場表演拋接胡椒罐。" },
-      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Kushiyaki Can", addr: "那霸市久茂地 1-9-23", desc: "高CP值居酒屋，客單價約台幣800元含1–2杯調酒，雞心串約¥50；營業至00:00，務必訂位。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "Kushiyaki Can", addr: "那霸市久茂地 1-9-23", desc: "高CP值居酒屋，客單價約 TWD 800 含1–2杯調酒，雞心串約¥50；營業至00:00，務必訂位。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "琉球鮨 うらおにかい", addr: "那霸市久茂地 2-19-16", desc: "美榮橋站步行2分，17道無菜單料理＋90分鐘暢飲；全預約制、不收現金（僅電子支付），週一休。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "串房's (Kushibo's)", addr: "那霸市久茂地", desc: "在地人私藏燒鳥，推廚師發辦盲盒套餐（5/10/20串）；需預約、低消一杯飲料、僅收現金。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "EIBUN 沖繩麵 (琉貿百貨分店)", addr: "那霸市久茂地 1-1-1 (1F)", desc: "免排隊隱藏分店，本店常大排長龍，這裡輕鬆就能吃到美味沖繩麵。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "ROINS 燒肉餐廳 (久茂地店)", addr: "那霸市久茂地 2-6-16", desc: "高品質精緻燒肉，午餐時段性價比高，推薦¥8,000/人套餐（搭配生蛋沾醬絕佳）。" },
-      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "爐端のエリー (Robata Ellie)", addr: "那霸市久米 1-5-12", desc: "旭橋站步行8分，大推超濃郁綿密的開心果布丁；週三公休。" },
+      { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "炉端のエリー (Robata Ellie)", addr: "那霸市久米 1-5-12", desc: "旭橋站步行8分，大推超濃郁綿密的開心果布丁；週三公休。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "TLステーキハウス (TL Steak House)", addr: "那霸市東町 5-5 (2F)", desc: "旭橋站旁菲力牛排專門店，肉質軟嫩無筋不油膩；午餐200克牛排優惠約¥3,200。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "風林火山 (Furinkazan)", addr: "那霸市松尾 2-8-19", desc: "充滿人情味的在地早餐店，主打道地現烤鮮魚定食。" },
       { cat: "餐廳美食", region: "南部", area: "南部｜那霸", name: "厳選アグーと島野菜 もむ", addr: "那霸市（國際通周邊）", desc: "正宗阿古黑豬肉涮涮鍋，清爽昆布高湯帶出黑豬肉與島野菜甘甜。" },
@@ -1436,7 +1588,7 @@
       { cat: "餐廳美食", region: "中部", area: "中部｜浦添", name: "Hoppepan (ホッペパン)", addr: "浦添市內間 2-10-10", desc: "人氣麵包店，推明太子法包、炒麵麵包（可現烤加熱）；一週僅營業四天。" },
       { cat: "餐廳美食", region: "中部", area: "中部｜浦添", name: "土鍋飯 ぽかぽか minatogawa", addr: "浦添市港川 2-10-8", desc: "隱身港川外人住宅的質感土鍋飯專賣店（11:00–17:00）。" },
       { cat: "餐廳美食", region: "中部", area: "中部｜宜野灣", name: "焼肉食堂こうや (宜野灣店)", addr: "宜野灣市赤道 2-4-8", desc: "90分鐘燒肉吃到飽，分三種方案（¥2,980 / ¥3,600 / ¥4,380未稅），幼兒免費、附停車場。" },
-      { cat: "餐廳美食", region: "中部", area: "中部｜北中城", name: "nabeshima 燒肉 (なべしま)", addr: "中城村ライカム 1 (永旺 5F)", desc: "位於永旺夢樂城沖繩來客夢5樓的燒肉吃到飽餐廳。" },
+      { cat: "餐廳美食", region: "中部", area: "中部｜北中城", name: "nabeshima 燒肉 (なべしま)", addr: "北中城村ライカム 1 (永旺 5F)", desc: "位於永旺夢樂城沖繩來客夢5樓的燒肉吃到飽餐廳。" },
       { cat: "餐廳美食", region: "中部", area: "中部｜宇流麻", name: "CC's Chicken & Waffles", addr: "宇流麻市綠町 2-24-11", desc: "中部道地美式炸雞鬆餅，鹹甜交織深受美軍與在地人喜愛。" },
       { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "CAMEL SANDWICH STAND", addr: "北谷町北谷 1-5-12", desc: "國道58號旁，早上07:00開業的極厚爆汁美式熱壓三明治。" },
       { cat: "餐廳美食", region: "中部", area: "中部｜北谷", name: "肉と銀皿 Wagyu Smash", addr: "北谷町北谷 1-11-21", desc: "北谷豪邁美式BBQ和牛排餐館，16:00–23:30（週三公休）。" },
@@ -1452,7 +1604,7 @@
       // === 2_甜點與咖啡 (17) ===
       { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "POLE SUGAR (ポールシュガー)", addr: "那霸市久米", desc: "無農藥島香蕉製作的炸甜甜球，推浸泡黑糖蜜的「濕潤版」。" },
       { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Crêpe no Mori (クレープの森)", addr: "那霸市安里 48 (巷弄內)", desc: "隱身住宅區的手作無添加鮮奶油可麗餅；距國際通步行10–15分，週一五公休，備有24H販賣機。" },
-      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Mille Mele 蘋果派", addr: "那霸國際通 / 機場國內線 2F", desc: "世界冠軍現烤卡士達蘋果派；回國前可直接在機場店購買。" },
+      { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Mille Mele 蘋果派", addr: "那霸國際通 / 那霸機場 2F 國際線區域 YUINICHI STREET（07:00–20:30）", desc: "世界冠軍現烤卡士達蘋果派；回國前可直接在機場店購買。" },
       { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Kouign (クロワッサンのお店 クイニー)", addr: "那霸市首里末吉町 1-187-8", desc: "可頌專賣店（約¥220/個），推奶油布蕾與肉桂捲；週日、週一公休，完售即打烊。" },
       { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "Midnight Sweets", addr: "那霸市久茂地 3-29-65", desc: "國際通內開到凌晨1點的深夜甜點吧，推抹茶舒芙蕾與紫薯口味。" },
       { cat: "甜點咖啡", region: "南部", area: "南部｜那霸", name: "西町のパン屋 BLEDOR", addr: "那霸市西 1-20-1 (Loisir Hotel 1F)", desc: "飯店1樓質感麵包店，招牌吐司口感柔軟如翻書般一層層撕開。" },
@@ -1464,14 +1616,14 @@
       { cat: "甜點咖啡", region: "北部", area: "北部｜名護", name: "星巴克 (名護21世紀之森公園店)", addr: "名護市宮里 2-2-1", desc: "緊鄰海邊公園的獨棟絕美海景星巴克，自駕往北部絕佳休息站。" },
       { cat: "甜點咖啡", region: "北部", area: "北部｜今歸仁", name: "The Sinmay", addr: "今歸仁村住宅區內", desc: "隱身北部住宅區小木屋咖啡廳，傳統大灶柴火炒豆、現場現刨黑糖塊（10:00–16:30）。" },
       { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "Gajumaru Rock", addr: "沖繩北部海邊", desc: "北部隱藏景點，擁有超美海邊鞦韆；必吃外酥內焦、淋上黑糖醬的法式吐司。" },
-      { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "Shinmei Coffee", addr: "沖繩北部自駕路線", desc: "特色現刨生黑糖咖啡很濃郁，適合作為北部自駕中繼站。" },
+      { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "Shinmei Coffee", addr: "沖繩北部自駕路線", desc: "特色現刨生黑糖咖啡很濃郁，適合作為北部自駕中繼站（與 The Sinmay 為同間／同系黑糖咖啡情報，導航請認明 The Sinmay）。" },
       { cat: "甜點咖啡", region: "北部", area: "北部｜沿海", name: "FIFI PARLOR", addr: "沖繩北部海邊", desc: "太空船外型的可愛海景咖啡廳，全室外海景座位，招牌是吉拿棒。" },
       { cat: "甜點咖啡", region: "全島", area: "沖繩在地", name: "Mantandou Patisserie (まんたんどう)", addr: "沖繩在地泡芙專賣店", desc: "手工現灌爆漿泡芙專賣店（Google 4.8星）；平日限量60個、週末100個，售完即打烊。" },
 
       // === 3_購物與必買 (15) ===
       { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "文化屋雜貨店", addr: "那霸市牧志（國際通上）", desc: "國際通好逛的復古特色雜貨、伴手禮與限定零食小東西。" },
       { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Junkudo 書店 那霸店 (B1F)", addr: "那霸市牧志 1-19-29", desc: "大型書店地下一樓設有豐富的扭蛋區與特色文具選品，好逛好挖寶。" },
-      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "SPORTS DEPO (那霸天久店)", addr: "那霸市天久 1-2-1", desc: "大型運動用品店，On 昂跑、HOKA 鞋款齊全；出示折扣條碼＋護照享免稅再打95折。" },
+      { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Sports Depo (那霸天久店)", addr: "那霸市天久 1-2-1", desc: "大型運動用品店，On 跑鞋、HOKA 鞋款齊全；出示折扣條碼＋護照享免稅再打95折。" },
       { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "たじま屋 (NAHA MAIN PLACE 1F)", addr: "那霸市おもろまち 4-4-9", desc: "新都心百貨內，日本吉田 Porter 包款式多且價格親民。" },
       { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Capsule Jungle 國際通店", addr: "那霸市牧志（一蘭拉麵旁）", desc: "國際通大型扭蛋專門店，高達1,016台扭蛋機，含多款沖繩限定扭蛋（09:00–22:00）。" },
       { cat: "購物必買", region: "南部", area: "南部｜那霸", name: "Union 超市 (赤嶺店)", addr: "那霸市赤嶺 2-1-3", desc: "24小時全年無休在地平價超市，熟食與伴手禮便宜1–2成；距機場僅一站，僅收現金。" },
@@ -1479,23 +1631,23 @@
       { cat: "購物必買", region: "南部", area: "南部｜豐見城", name: "iias 沖繩豐崎 & ASHIBINAA Outlet", addr: "豐見城市豐崎 3-35 / 1-188", desc: "離機場最近購物區：ASHIBINAA 國際品牌3–7折；iias 結合海景、LOFT、DMM水族館與恐龍樂園。" },
       { cat: "購物必買", region: "中部", area: "中部｜浦添", name: "PARCO CITY 浦添西海岸", addr: "浦添市西洲 3-1-1", desc: "沖繩品牌最多海邊購物中心，含 FREAK'S STORE 聯名潮牌、古著、松本清與海景美食街。" },
       { cat: "購物必買", region: "中部", area: "中部｜浦添", name: "2nd STREET 浦添 58 號店", addr: "浦添市港川 255", desc: "沖繩最大規模二手挖寶店，商品種類豐富價格親民；建議早上開店就來選擇最多。" },
-      { cat: "購物必買", region: "中部", area: "中部｜北中城", name: "永旺夢樂城沖繩來客夢 (AEON MALL)", addr: "北中城村ライカム 1", desc: "沖繩最大購物商場，日系品牌集中、有沖繩唯一 POKÉMON STORE；善用 Bic Camera 與 JCB 優惠。" },
+      { cat: "購物必買", region: "中部", area: "中部｜北中城", name: "永旺夢樂城沖繩來客夢 (AEON MALL)", addr: "北中城村ライカム 1", desc: "沖繩最大購物商場，日系品牌集中、有沖繩唯一 Pokémon Center Okinawa；善用 Bic Camera 與 JCB 優惠。" },
       { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "3COINS 充電式真空壓縮機", addr: "永旺夢樂城等 3COINS 分店", desc: "僅需充電即可快速抽真空壓縮行李衣物（主機¥1,000、壓縮袋3入¥300）；極易缺貨看到快買。" },
       { cat: "購物必買", region: "北部", area: "北部｜名護", name: "あけみおてらす 森の棟 & scape general store", addr: "名護市宮里 2-1-1", desc: "文青選物店，主打琉球玻璃、陶器與原創服飾。" },
       { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "唐吉訶德 店員推薦必買清單", addr: "那霸國際通店等各分店", desc: "店員私藏推薦：Old Spice 經典體香膏、ELLISS微脂體維他命C粉、小林製藥溫感耳塞。" },
       { cat: "購物必買", region: "全島", area: "全島｜各分店", name: "WORKMAN / WORKMAN Plus", addr: "沖繩多間分店", desc: "日本高CP值機能服飾，推秋冬 XShelter 斷熱系列外套。" },
 
       // === 4_景點與體驗 (16) ===
-      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "Churasun6 Okinawa (歌舞秀)", addr: "那霸市牧志（國際通）", desc: "熱血精彩的日本大型歌舞娛樂秀，可近距離與舞者互動（Klook 可訂票）。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "Churasun 6 Okinawa (歌舞秀)", addr: "那霸市牧志（國際通）", desc: "熱血精彩的日本大型歌舞娛樂秀，可近距離與舞者互動（Klook 可訂票）。" },
       { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "「首里 結いの灯」龍潭燈光秀", addr: "那霸市首里當藏町", desc: "紀念首里城正殿復原的夜間點燈秀，湖面倒影極美。" },
-      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "首里達摩寺（西來院）", addr: "那霸市首里赤田町 1-5-1", desc: "紅色鳥居長廊與可愛透明達摩/書包御守，廟前有免費停車場；持 FunPASS 可換小金包。" },
+      { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "首里達摩寺（西來院）", addr: "那霸市首里赤田町 1-5-1", desc: "紅色鳥居長廊與可愛透明達摩/書包御守，廟前有免費停車場；持 FunPass 可換小金包。" },
       { cat: "景點體驗", region: "全島", area: "全島｜各神社", name: "沖繩必買特色御守巡禮", addr: "護國神社 / 水族館 / 沖宮 / 波上宮", desc: "12生肖御守(護國神社)、鯨鯊御守(美麗海水族館)、寵物御守(沖宮)、書包/透明達摩御守(達摩寺)。" },
       { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "榮町市場", addr: "那霸市安里（安里站旁）", desc: "白天為昭和懷舊傳統菜市場，夜晚化身為巷弄居酒屋與文青小酒館聚落。" },
       { cat: "景點體驗", region: "南部", area: "南部｜那霸", name: "那霸松山（夜生活區）", addr: "那霸市松山", desc: "沖繩規模最大大人系夜城，聚集無數居酒屋與深夜食堂；深夜人潮較複雜需注意安全。" },
       { cat: "景點體驗", region: "南部", area: "南部｜糸滿", name: "糸滿和平燈飾節", addr: "糸滿市西崎町 1-6-15 (美美海灘)", desc: "冬季限定「光之王國」美美海灘燈海＋解謎遊戲，跨年夜延長至24:00。" },
       { cat: "景點體驗", region: "中部", area: "中部｜浦添", name: "里濱海灘 (卡米吉)", addr: "浦添市海岸線", desc: "烏龜形狀大石的海岸秘境，保有高透明度海水與潮間帶生態（建議穿防滑鞋）。" },
       { cat: "景點體驗", region: "中部", area: "中部｜浦添", name: "浦添城跡（二戰鋼鋸嶺）", addr: "浦添市仲間 2-53-1", desc: "電影《鋼鐵英雄》真實戰場遺址，可眺望浦添市區與海景；需爬階梯，紀念碑旁鄰近墓園。" },
-      { cat: "景點體驗", region: "中部", area: "中部｜讀谷", name: "渡具知海灘 (トグチビーチ)", addr: "中頭郡讀谷村字渡具知 228", desc: "擁有可愛蘑菇狀奇岩的海邊秘境，宛如明信片直輸，遊客較少、步調悠閒。" },
+      { cat: "景點體驗", region: "中部", area: "中部｜讀谷", name: "渡具知海灘 (トグチビーチ)", addr: "中頭郡讀谷村字渡具知 228", desc: "擁有可愛蘑菇狀奇岩的海邊秘境，宛如明信片直出，遊客較少、步調悠閒。" },
       { cat: "景點體驗", region: "北部", area: "北部｜恩納", name: "青之洞窟屋 (真榮田岬潛水)", addr: "恩納村真榮田 469-1", desc: "浮潛＋潛水套裝優惠方案約¥11,000，店裡常駐中文教練，適合無經驗新手與親子。" },
       { cat: "景點體驗", region: "北部", area: "北部｜國頭", name: "山原野生生物保護中心 (Ufugi自然館)", addr: "國頭村比地 263-1", desc: "介紹沖繩北部山原豐富生態，可買到超酷的立體動物造型磁鐵（¥500，入場費¥300）。" },
       { cat: "景點體驗", region: "北部", area: "北部｜名護", name: "嘉津宇岳 (Katsuu-dake)", addr: "名護市勝山", desc: "適合輕健行的山岳，約30分鐘即可登頂俯瞰絕美山海景色，秋高氣爽時節非常推薦。" },
@@ -1510,7 +1662,7 @@
       { area: "中部・浦添", name: "SAN-A 浦添西海岸 PARCO CITY", desc: "沖繩規模頂尖室內海景百貨，超過 250 間店鋪、敘敘苑燒肉與無印良品，躲雨一整天沒問題。", query: "サンエー浦添西海岸 PARCO CITY" },
       { area: "中部・北中城", name: "AEON Mall Okinawa Rycom", desc: "寶可夢中心、Bic Camera、大創、3COINS、服飾品牌一次逛齊，超好停車的全室內賣場。", query: "イオンモール沖縄ライカム" },
       { area: "南部・南城", name: "沖繩世界・玉泉洞（鐘乳石洞）", desc: "日本第二大鐘乳石洞，全程洞內參觀不受下雨影響，還能看室內太鼓表演。", query: "おきなわワールド 玉泉洞" },
-      { area: "那霸市區", name: "沖繩縣立博物館・美術館 (OkiMyu)", desc: "建築極具琉球城堡美感，深度了解琉球王國歷史與藝術，雨天質感替代首里戶外行程。", query: "沖縄県立博物館・美術館" },
+      { area: "南部・那霸", name: "沖繩縣立博物館・美術館 (OkiMyu)", desc: "建築極具琉球城堡美感，深度了解琉球王國歷史與藝術，雨天質感替代首里戶外行程。", query: "沖縄県立博物館・美術館" },
       { area: "北部・名護", name: "名護鳳梨園 / 許田道之驛", desc: "搭全自動有頂鳳梨車遊園、免費試吃鳳梨蛋糕與鳳梨酒，北部下雨最輕鬆的備案。", query: "ナゴパイナップルパーク" },
     ];
 
@@ -1534,17 +1686,43 @@
       { id: "care-3", group: "🧴 藥品與日常用品", text: "購物摺疊袋（日本塑膠袋皆需付費）" },
     ];
 
+    // 沖繩自駕常用 Map Code 清單（10 景點）
+    const MAP_CODES = [
+      { day: "Day 4", name: "SAN-A 浦添西海岸 PARCO CITY", code: "33 308 868*53" },
+      { day: "Day 4", name: "體驗王國村咲村（琉球燈籠節）", code: "33 851 317*30" },
+      { day: "Day 5", name: "Top Marine 殘波（鯨鯊 08:30 集合）", code: "33 792 273" },
+      { day: "Day 5", name: "殘波岬燈塔", code: "1005 685 378*55" },
+      { day: "Day 5", name: "美濱美國村", code: "33 526 452*52" },
+      { day: "Day 6", name: "Aeon Mall Okinawa Rycom", code: "33 530 406*45" },
+      { day: "Day 6", name: "東南植物樂園（冬季燈飾）", code: "33 742 510" },
+      { day: "Day 7", name: "沖繩美麗海水族館", code: "553 075 797*77" },
+      { day: "Day 7", name: "古宇利海洋塔", code: "485 693 390*17" },
+      { day: "Day 8", name: "瀨長島 Umikaji Terrace", code: "33 002 602*22" },
+    ];
+
     /* =========================================================================
        📦 應用程式狀態 (State)
        ========================================================================= */
-    // 依今天日期決定預設開啟的 Day（若在旅程期間內自動定位當日）
+    function getOkinawaDateStr(dateObj = new Date()) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(dateObj);
+    }
+
+    function diffDateDays(startYmd, endYmd) {
+      const [sy, sm, sd] = startYmd.split("-").map(Number);
+      const [ey, em, ed] = endYmd.split("-").map(Number);
+      return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000);
+    }
+
+    // 依沖繩當地日期決定預設開啟的 Day（若在旅程期間內自動定位當日）
     function getInitialSelectedDay() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const start = new Date(`${TRIP_START_DATE}T00:00:00`);
-      const end = new Date(`${TRIP_END_DATE}T00:00:00`);
-      if (today >= start && today <= end) {
-        return Math.min(Math.max(Math.floor((today - start) / 86400000) + 1, 1), 9);
+      const todayYmd = getOkinawaDateStr();
+      if (todayYmd >= TRIP_START_DATE && todayYmd <= TRIP_END_DATE) {
+        return Math.min(Math.max(diffDateDays(TRIP_START_DATE, todayYmd) + 1, 1), 9);
       }
       return 1;
     }
@@ -1968,8 +2146,40 @@
       renderFlightStatus();
       setInterval(renderFlightStatus, 60000);
       initCurrencyConverter();
+      renderMapCodes();
       renderHotels();
       renderBackupsAndChecklist();
+    }
+
+    function renderMapCodes() {
+      const container = document.getElementById("mapcode-list");
+      if (!container) return;
+      container.innerHTML = MAP_CODES.map((m) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-ocean-100 text-ocean-800 shrink-0">${escapeHtml(m.day)}</span>
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(m.name)}</span>
+            </div>
+            <div class="text-xs font-mono font-extrabold text-ocean-700 mt-0.5 tracking-wide">${escapeHtml(m.code)}</div>
+          </div>
+          <button type="button" data-copy-code="${escapeHtml(m.code)}" class="btn-copy-mapcode shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-ocean-50 active:scale-95 text-slate-700 text-[11px] font-bold transition">
+            📋 複製
+          </button>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".btn-copy-mapcode").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const code = btn.dataset.copyCode;
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`已複製 Map Code：${code}`);
+          } catch (_) {
+            showToast(`Map Code：${code}（請長按手動複製）`, true);
+          }
+        });
+      });
     }
 
     // 航班動態計算（去程 MM930 / 回程 IT231）
@@ -1981,14 +2191,14 @@
           checkinMs: new Date("2026-12-15T16:00:00+08:00").getTime(),
           departMs: new Date("2026-12-15T18:20:00+08:00").getTime(),
           arriveMs: new Date("2026-12-15T20:50:00+09:00").getTime(),
-          durationLabel: "航程 1h 30m",
+          durationLabel: "航程約 1h 30m",
         },
         {
           prefix: "in",
           checkinMs: new Date("2026-12-23T07:00:00+09:00").getTime(),
           departMs: new Date("2026-12-23T09:45:00+09:00").getTime(),
           arriveMs: new Date("2026-12-23T10:20:00+08:00").getTime(),
-          durationLabel: "航程 1h 35m",
+          durationLabel: "航程約 1h 35m",
         },
       ];
 
@@ -2045,26 +2255,22 @@
     });
 
     function renderCountdown() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const start = new Date(`${TRIP_START_DATE}T00:00:00`);
-      const end = new Date(`${TRIP_END_DATE}T00:00:00`);
+      const todayYmd = getOkinawaDateStr();
 
       const labelEl = document.getElementById("countdown-label");
       const valEl = document.getElementById("countdown-value");
       const unitEl = document.getElementById("countdown-unit");
 
-      if (today < start) {
-        const diffDays = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+      if (todayYmd < TRIP_START_DATE) {
+        const diffDays = diffDateDays(todayYmd, TRIP_START_DATE);
         labelEl.textContent = "距離出發";
         valEl.textContent = diffDays;
         unitEl.textContent = "天";
-      } else if (today >= start && today <= end) {
-        const currentDay = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+      } else if (todayYmd >= TRIP_START_DATE && todayYmd <= TRIP_END_DATE) {
+        const currentDay = diffDateDays(TRIP_START_DATE, todayYmd) + 1;
         labelEl.textContent = "旅程進行中";
         valEl.textContent = `D${currentDay}`;
         unitEl.textContent = "/ 9 天";
-        selectedDay = Math.min(Math.max(currentDay, 1), 9);
       } else {
         labelEl.textContent = "旅程狀態";
         valEl.textContent = "完成";
@@ -2122,17 +2328,14 @@
         // 渲染未來 7 天天氣預覽
         const forecastEl = document.getElementById("weather-forecast-list");
         const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
-        const startMs = new Date(`${TRIP_START_DATE}T00:00:00`).getTime();
-        const endMs = new Date(`${TRIP_END_DATE}T00:00:00`).getTime();
 
         forecastEl.innerHTML = (data.daily.time || []).map((dateStr, idx) => {
-          const d = new Date(`${dateStr}T00:00:00`);
-          const dMs = d.getTime();
-          const mmdd = `${d.getMonth() + 1}/${d.getDate()}`;
-          const weekday = weekNames[d.getDay()];
+          const [yy, mm, dd] = dateStr.split("-").map(Number);
+          const weekday = weekNames[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()];
+          const mmdd = `${mm}/${dd}`;
           const label = idx === 0 ? "今天" : idx === 1 ? "明天" : `${mmdd}(${weekday})`;
-          const isTripDay = dMs >= startMs && dMs <= endMs;
-          const tripDayNum = isTripDay ? Math.round((dMs - startMs) / 86400000) + 1 : null;
+          const isTripDay = dateStr >= TRIP_START_DATE && dateStr <= TRIP_END_DATE;
+          const tripDayNum = isTripDay ? diffDateDays(TRIP_START_DATE, dateStr) + 1 : null;
           const dayWmo = parseWeatherCode(data.daily.weather_code?.[idx]);
           const dayMax = Math.round(data.daily.temperature_2m_max[idx]);
           const dayMin = Math.round(data.daily.temperature_2m_min[idx]);
@@ -2141,13 +2344,13 @@
           return `
             <div class="shrink-0 w-[76px] rounded-2xl p-2.5 text-center border transition ${
               isTripDay
-                ? "bg-ocean-50/80 border-ocean-300 shadow-xs"
+                ? "bg-ocean-50/80 border-ocean-300 shadow-sm"
                 : idx === 0
                   ? "bg-sky-50/70 border-sky-200"
                   : "bg-slate-50 border-slate-200/70"
             }">
               <div class="text-[11px] font-extrabold ${isTripDay ? "text-ocean-800" : "text-slate-700"}">${label}</div>
-              ${tripDayNum ? `<div class="mt-0.5 inline-block px-1.5 py-0.2 rounded-full bg-ocean-600 text-white text-[9px] font-bold">D${tripDayNum}</div>` : `<div class="text-[9px] text-slate-400 mt-0.5">${idx <= 1 ? mmdd : "&nbsp;"}</div>`}
+              ${tripDayNum ? `<div class="mt-0.5 inline-block px-1.5 py-0.5 rounded-full bg-ocean-600 text-white text-[9px] font-bold">D${tripDayNum}</div>` : `<div class="text-[9px] text-slate-400 mt-0.5">${idx <= 1 ? mmdd : "&nbsp;"}</div>`}
               <div class="text-xl my-1 leading-none">${dayWmo.icon}</div>
               <div class="text-[10px] font-bold text-sky-700">💧${dayRain}%</div>
               <div class="text-[11px] font-extrabold mt-0.5">
@@ -2553,6 +2756,73 @@
       document.getElementById("shared-income-twd").textContent = `≈ ${formatTWD(totalIncome)}`;
       document.getElementById("shared-expense-jpy").textContent = formatJPY(totalExpense);
       document.getElementById("shared-expense-twd").textContent = `≈ ${formatTWD(totalExpense)}`;
+
+      // 旅伴公費統計與 2 人結算參考
+      const settleEl = document.getElementById("shared-settlement-card");
+      if (sharedItems.length === 0) {
+        settleEl.classList.add("hidden");
+        settleEl.innerHTML = "";
+      } else {
+        const byPayer = {};
+        sharedItems.forEach((item) => {
+          const name = (item.payer || "旅伴").trim() || "旅伴";
+          if (!byPayer[name]) byPayer[name] = { income: 0, expense: 0 };
+          const amt = Number(item.amount) || 0;
+          if (item.type === "income") byPayer[name].income += amt;
+          else byPayer[name].expense += amt;
+        });
+
+        const payerRows = Object.entries(byPayer)
+          .sort((a, b) => (b[1].expense + b[1].income) - (a[1].expense + a[1].income))
+          .map(([name, st]) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs">
+              <span class="font-extrabold text-slate-800 truncate">${escapeHtml(name)}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                ${st.income > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px]">入金 ${formatJPY(st.income)}</span>` : ""}
+                <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px]">支出 ${formatJPY(st.expense)}</span>
+              </div>
+            </div>
+          `).join("");
+
+        let settlementHint = "";
+        if (totalExpense > 0) {
+          const eachShare = totalExpense / 2;
+          const expensePayers = Object.entries(byPayer).filter(([, v]) => v.expense > 0);
+          if (expensePayers.length === 1) {
+            const [onlyName, onlyStat] = expensePayers[0];
+            settlementHint = `若支出皆為個人先墊付（未從公費現金扣）：另一位旅伴需補給 <strong>${escapeHtml(onlyName)}</strong> <strong class="text-ocean-700">${formatJPY(eachShare)}</strong>（≈ ${formatTWD(eachShare)}）`;
+          } else if (expensePayers.length === 2) {
+            const [p1, s1] = expensePayers[0];
+            const [p2, s2] = expensePayers[1];
+            const diff = Math.abs(s1.expense - s2.expense);
+            if (diff < 1) {
+              settlementHint = `兩位墊付支出金額剛好持平，無須互補差額！`;
+            } else {
+              const higher = s1.expense > s2.expense ? p1 : p2;
+              const lower = s1.expense > s2.expense ? p2 : p1;
+              const settleAmt = diff / 2;
+              settlementHint = `若支出皆為個人先墊付：<strong>${escapeHtml(lower)}</strong> 需補給 <strong>${escapeHtml(higher)}</strong> <strong class="text-ocean-700">${formatJPY(settleAmt)}</strong>（≈ ${formatTWD(settleAmt)}）`;
+            }
+          } else {
+            settlementHint = `總支出 2 人均分：每人應攤 <strong class="text-ocean-700">${formatJPY(eachShare)}</strong>（≈ ${formatTWD(eachShare)}）`;
+          }
+        }
+
+        settleEl.classList.remove("hidden");
+        settleEl.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-900">🧾 旅伴公費統計與結算參考</h3>
+            <span class="text-[10px] font-bold text-slate-400">2 人均分試算</span>
+          </div>
+          <div class="space-y-1.5">${payerRows}</div>
+          ${settlementHint ? `
+            <div class="p-3 rounded-2xl bg-ocean-50/70 border border-ocean-200/70 text-[11px] text-slate-700 leading-relaxed">
+              <div>💡 ${settlementHint}</div>
+              <div class="text-[10px] text-slate-400 mt-1">（如支出皆從共同公費現金池扣除，僅看上方剩餘公費即可）</div>
+            </div>
+          ` : ""}
+        `;
+      }
 
       const filtered = sharedItems.filter((item) => sharedFilter === "all" || item.type === sharedFilter);
       const listEl = document.getElementById("shared-wallet-list");
