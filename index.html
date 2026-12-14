@@ -1057,6 +1057,12 @@
 
       <form id="form-itinerary" class="space-y-3.5">
         <input type="hidden" id="itin-id" />
+        <input type="hidden" id="itin-add-mode" value="standalone" />
+
+        <div id="itin-mode-switch-wrap" class="hidden grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+          <button type="button" data-itin-mode="standalone" class="itin-mode-btn py-2 rounded-xl text-xs font-extrabold bg-ocean-600 text-white shadow-sm transition">🗓️ 獨立成為新行程</button>
+          <button type="button" data-itin-mode="subspot" class="itin-mode-btn py-2 rounded-xl text-xs font-bold text-slate-600 transition">📍 收進大景點當小店</button>
+        </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1073,10 +1079,16 @@
               <option value="9">Day 9 (12/23 三)</option>
             </select>
           </div>
-          <div>
+          <div id="itin-time-wrap">
             <label class="block text-xs font-bold text-slate-600 mb-1">時間（24H）</label>
             <input id="itin-time" type="time" value="09:00" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
           </div>
+        </div>
+
+        <div id="itin-parent-wrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">選擇要歸屬的大景點 *</label>
+          <select id="itin-parent-select" class="w-full px-3 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400"></select>
+          <p id="itin-parent-hint" class="text-[11px] text-amber-700 mt-1">切換上方「第幾天」可瀏覽該日的大景點清單</p>
         </div>
 
         <div>
@@ -1110,7 +1122,7 @@
           <button id="btn-delete-itinerary-modal" type="button" class="hidden px-4 py-3 rounded-2xl bg-rose-50 text-rose-600 font-bold text-sm hover:bg-rose-100 transition">
             刪除
           </button>
-          <button type="submit" class="flex-1 py-3 rounded-2xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md shadow-ocean-600/20 transition">
+          <button id="btn-submit-itinerary-modal" type="submit" class="flex-1 py-3 rounded-2xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md shadow-ocean-600/20 transition">
             儲存並即時同步
           </button>
         </div>
@@ -1248,6 +1260,59 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: 新增 / 編輯小店（子景點） ==================== -->
+  <div id="modal-subspot" onclick="if(event.target===this) closeModal('modal-subspot')" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-subspot-title" class="text-base font-extrabold text-slate-900">新增小店／子景點</h3>
+        <button type="button" onclick="closeModal('modal-subspot')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="subspot-parent-label" class="mb-3.5 px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs font-bold text-amber-900 truncate"></div>
+
+      <form id="form-subspot" class="space-y-3.5">
+        <input type="hidden" id="subspot-parent-id" />
+        <input type="hidden" id="subspot-id" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">小店／子景點名稱 *</label>
+          <input id="subspot-name" type="text" required placeholder="例如：Blue Seal 冰淇淋 / 豬肉蛋飯糰" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">標籤分類</label>
+          <select id="subspot-tag" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500">
+            <option value="美食">🍽️ 美食</option>
+            <option value="購物">🛍️ 購物</option>
+            <option value="景點">📍 景點</option>
+            <option value="體驗">✨ 體驗</option>
+            <option value="必買">🎁 必買</option>
+            <option value="場次/預約">⏰ 場次/預約</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Google Maps 搜尋關鍵字（選填，留空則自動用名稱）</label>
+          <input id="subspot-map-query" type="text" placeholder="例如：ポーたま 牧志市場店" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">小筆記（選填）</label>
+          <textarea id="subspot-note" rows="2" placeholder="必點招牌、樓層位置、預約時段..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button id="btn-delete-subspot-modal" type="button" class="hidden px-4 py-3 rounded-2xl bg-rose-50 text-rose-600 font-bold text-sm hover:bg-rose-100 transition">
+            刪除
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-ocean-600 hover:bg-ocean-700 text-white font-bold text-sm shadow-md shadow-ocean-600/20 transition">
+            儲存小店並即時同步
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast 通知氣泡 -->
   <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-[60] opacity-0 transition-all duration-200">
     <div id="toast-inner" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-bold shadow-xl backdrop-blur-md whitespace-nowrap"></div>
@@ -1314,7 +1379,7 @@
       { day: 2, date: "12/16 (三)", short: "12/16", emoji: "🌺", theme: "那霸經典・海鮮與歌舞夜", subtitle: "波上宮・泊港漁市場・國際通・Churasun 6" },
       { day: 3, date: "12/17 (四)", short: "12/17", emoji: "🏯", theme: "琉球王國・首里古都夜色", subtitle: "達摩寺・首里城・奧武山公園・首里夜景" },
       { day: 4, date: "12/18 (五)", short: "12/18", emoji: "🚗", theme: "公路啟程・文青手作與燈籠祭", subtitle: "取車自駕・浦添・港川外人住宅・村咲村燈籠節" },
-      { day: 5, date: "12/19 (六)", short: "12/19", emoji: "🦈", theme: "深藍震撼・鯨鯊共游＆聖誕煙火", subtitle: "鯨鯊共游・座喜味・殘波岬・美國村 20:00 煙火" },
+      { day: 5, date: "12/19 (六)", short: "12/19", emoji: "🦈", theme: "深藍震撼・鯨鯊共游＆聖誕煙火", subtitle: "鯨鯊共游・殘波岬・RIPPLE 和牛晚餐・20:00 煙火" },
       { day: 6, date: "12/20 (日)", short: "12/20", emoji: "🛍️", theme: "中部巡禮・爆買商城＆南國星光", subtitle: "普天滿宮・中城城跡・Aeon Rycom・東南植物樂園燈節" },
       { day: 7, date: "12/21 (一)", short: "12/21", emoji: "🌊", theme: "北部絕景・美麗海與古宇利藍", subtitle: "美麗海水族館・備瀨福木林道・古宇利島・名護美食" },
       { day: 8, date: "12/22 (二)", short: "12/22", emoji: "🌅", theme: "跨海追夕陽・壽喜燒收尾", subtitle: "龍蝦堡・海中道路・勝連城・泡瀨漁港・瀨長島還車" },
@@ -1406,7 +1471,8 @@
       { day: 5, time: "11:30", title: "座喜味城跡（視狀況前往）", category: "景點", mapQuery: "座喜味城跡", notes: "世界遺產城跡，收集「御城印 II」。" },
       { day: 5, time: "13:00", title: "殘波岬 ＆ 殘波岬燈塔", category: "景點", mapQuery: "残波岬灯台", notes: "壯麗斷崖海景與純白燈塔。" },
       { day: 5, time: "14:30", title: "點心：Shima Buns 肉桂捲", category: "美食", mapQuery: "Shima Buns Okinawa", notes: "超人氣好吃肉桂捲，建議提前預約前往時段！" },
-      { day: 5, time: "16:30", title: "美國村逛街、海灘夕陽＆20:00 聖誕煙火", category: "景點", mapQuery: "美浜アメリカンビレッジ", notes: "美式風格選物店、海灘散步、晚餐，重頭戲 20:00 聖誕煙火🎆！" },
+      { day: 5, time: "16:30", title: "美國村逛街 ＆ 日落海灘夕陽", category: "景點", mapQuery: "美浜アメリカンビレッジ", notes: "美式風格選物店、海灘散步拍夕陽（12 月日落約 17:40），逛完 18:45 前往 Depot Island Seaside 5F 吃和牛晚餐！" },
+      { day: 5, time: "18:45", title: "晚餐：Wagyu Steak RIPPLE ROOF TOP（已預約 18:45・2 人）", category: "美食", mapQuery: "Wagyu Steak RIPPLE 沖縄県中頭郡北谷町美浜9-21 デポアイランドシーサイドビル5F", notes: "已預約 18:45（2 人）！位於美國村 Depot Island Seaside 大樓 5F 頂樓海景露台，邊吃沖繩和牛牛排／BBQ 邊直看 20:00 聖誕煙火🎆！12 月頂樓海風偏涼，記得帶防風外套。" },
       { day: 5, time: "21:30", title: "返回住宿：北谷日落露臺酒店", category: "住宿", mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223", notes: "北谷第二晚。" },
 
       // DAY 6
@@ -1523,6 +1589,7 @@
       { keys: ["殘波岬"], intro: "讀谷村最西端的海角，長達 2 公里的珊瑚礁斷崖高達 30 公尺，海浪拍岸氣勢磅礡。", highlights: ["31 公尺高的純白殘波岬燈塔（可登頂看海）", "海邊巨人石像與必拍藍色「BLUE SEAL」大巴士"] },
       { keys: ["Shima Buns"], intro: "北谷讀谷一帶超搶手的人氣手工肉桂捲專門店，經常開門沒多久就完售。", highlights: ["外微酥內鬆軟、淋上厚實乳酪糖霜的經典肉桂捲", "建議依預約時段前往以免撲空"] },
       { keys: ["美國村", "American Village"], intro: "結合美式街頭塗鴉、繽紛建築、海濱夕陽與選物店的北谷必逛地標，聖誕期間更有濃厚節慶燈飾。", highlights: ["落日海灘看晚霞、逛美式二手古著與潮牌選物店", "重頭戲 20:00 美國村聖誕煙火秀🎆"] },
+      { keys: ["RIPPLE", "Wagyu Steak RIPPLE"], intro: "已預約 12/19 18:45（2 人）！位於美國村海濱第一排 Depot Island Seaside 大樓 5F 頂樓（沖縄県中頭郡北谷町美浜9-21），擁有開闊海景視野的和牛牛排與炭烤餐酒館。", highlights: ["5F 頂樓露台直接俯瞰海面，完美銜接 20:00 美國村聖誕煙火秀🎆（不怕 1 樓屋簷遮蔽）", "必點沖繩和牛牛排、炭烤拼盤配微醺調酒；12 月頂樓海風較涼，務必攜帶防風外套"] },
       { keys: ["普天滿宮"], intro: "宜野灣市歷史悠久的「琉球八社」之一，是祈求航海平安與良緣的靈驗聖地。", highlights: ["正殿後方藏有全長約 280 公尺的神秘「鐘乳石洞窟」", "可免費向社務所登記由巫女引導進入洞內參觀"] },
       { keys: ["中城城跡"], intro: "護佐丸晚年修築的堅固山城（世界遺產），同時俯瞰太平洋與東海雙海景。", highlights: ["收集「御城印 III」，以無縫隙「相方積」石牆工藝著稱", "美國提督培里當年都曾盛讚其築城技術"] },
       { keys: ["Rycom", "來客夢"], intro: "沖繩規模數一數二的大型 Aeon 旗艦購物中心，從寶可夢、電器、扭蛋到戶外服飾一次買齊。", highlights: ["Pokémon Center Okinawa 沖繩限定風獅爺皮卡丘", "KOJIMA×Bic Camera、mont-bell、Workman Colors、3COINS+plus"] },
@@ -1548,6 +1615,114 @@
     function findSpotGuide(item) {
       const hay = `${item?.title || ""} ${item?.mapQuery || ""}`.toLowerCase();
       return SPOT_GUIDES.find((g) => g.keys.some((k) => hay.includes(k.toLowerCase()))) || null;
+    }
+
+    const SUBSPOT_TAG_STYLES = {
+      "美食": "bg-amber-50 text-amber-700 border-amber-200",
+      "購物": "bg-violet-50 text-violet-700 border-violet-200",
+      "景點": "bg-ocean-50 text-ocean-700 border-ocean-200",
+      "體驗": "bg-rose-50 text-rose-700 border-rose-200",
+      "必買": "bg-emerald-50 text-emerald-700 border-emerald-200",
+      "場次/預約": "bg-sky-50 text-sky-700 border-sky-200",
+    };
+
+    const PRESET_SUBSPOTS = [
+      {
+        keys: ["國際通"],
+        spots: [
+          { name: "豬肉蛋飯糰 本店 (ポーたま)", tag: "美食", note: "牧志市場旁人氣始祖店，推炸蝦、苦瓜口味", mapQuery: "ポーたま 牧志市場店" },
+          { name: "福助の玉子焼き", tag: "美食", note: "超厚實爆汁現煎玉子燒＆午餐肉飯糰", mapQuery: "福助の玉子焼き 牧志" },
+          { name: "ふくぎや (FUKUGIYA) 年輪蛋糕", tag: "必買", note: "黑糖、紅芋、蜂蜜現烤年輪蛋糕伴手禮", mapQuery: "ふくぎや 国際通り" },
+          { name: "Fontana Gelato 義式冰淇淋", tag: "美食", note: "紅芋、海鹽、雪鹽在地口味手工義式冰", mapQuery: "Fontana Gelato 国際通り" },
+          { name: "第一牧志公設市場", tag: "景點", note: "1F 挑活海鮮、2F 代客料理", mapQuery: "第一牧志公設市場" },
+          { name: "美麗海水族館直營店 Umichurara", tag: "必買", note: "抽超人氣「鯨鯊娃娃」一番賞", mapQuery: "アンテナショップ うみちゅらら 国際通り" },
+          { name: "体験工房スターランド", tag: "體驗", note: "特色手作紀念品小店", mapQuery: "体験工房スターランド 沖縄" },
+          { name: "琉服體驗（琉装スタジオ）", tag: "體驗", note: "國際通周邊高評價琉球傳統服飾體驗", mapQuery: "琉装スタジオ 国際通り" },
+          { name: "唐吉訶德 國際通店（24H）", tag: "購物", note: "24 小時免稅採買藥妝、零食、行李箱", mapQuery: "ドン・キホーテ 国際通り店" },
+        ],
+      },
+      {
+        keys: ["港川外人住宅"],
+        spots: [
+          { name: "The Flavor Design 客製香水", tag: "體驗", note: "調出專屬沖繩味道的客製香水（可先預約）", mapQuery: "The Flavor Design 沖縄" },
+          { name: "Houki Boshi 黑糖可麗露", tag: "必買", note: "港川超人氣伴手禮！外酥內軟多口味", mapQuery: "ほうき星 港川本店" },
+          { name: "oHacorté 港川店 水果塔", tag: "美食", note: "沖繩經典可愛老宅水果塔專賣店", mapQuery: "oHacorte 港川店" },
+          { name: "Cocoroar CAFE 舒芙蕾", tag: "美食", note: "鬆軟現烤舒芙蕾與質感早午餐咖啡", mapQuery: "Cocoroar CAFE Okinawa" },
+        ],
+      },
+      {
+        keys: ["PARCO CITY"],
+        spots: [
+          { name: "THE NORTH FACE+ (2F)", tag: "購物", note: "有販售 On 瑞士跑鞋！戶外機能服飾齊全", mapQuery: "THE NORTH FACE+ サンエー浦添西海岸 PARCO CITY" },
+          { name: "Sports Depo Green Zone (2F)", tag: "購物", note: "全館最齊運動用品與 On 跑鞋試穿補貨點", mapQuery: "スポーツデポ PARCO CITY 沖縄" },
+          { name: "UNIQLO / GU / 無印良品", tag: "購物", note: "海景商場一次補齊日系日常服與生活雜貨", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "ABC-MART ＆ Murasaki Sports", tag: "購物", note: "波鞋與衝浪滑板潮牌選物", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "敘敘苑 燒肉（海景席）", tag: "美食", note: "邊看浦添無敵海景邊吃頂級和牛午間套餐", mapQuery: "叙々苑 PARCO CITY 沖縄" },
+        ],
+      },
+      {
+        keys: ["美國村", "American Village"],
+        spots: [
+          { name: "Depot Island 塗鴉與選物店", tag: "景點", note: "彩色美式建築群與復古二手潮流古著店", mapQuery: "デポアイランド 沖縄" },
+          { name: "ZHYVAGO COFFEE CLUB", tag: "美食", note: "海濱第一排人氣精品咖啡＆肉桂甜點", mapQuery: "ZHYVAGO COFFEE CLUB 沖縄" },
+          { name: "日落海灘（Sunset Beach）", tag: "景點", note: "12 月日落約 17:40，海濱漫步拍橘色晚霞", mapQuery: "北谷公園サンセットビーチ" },
+          { name: "Blue Seal 冰淇淋（美國村店）", tag: "美食", note: "沖繩必吃紅芋／鹽味金楚糕雙球甜筒", mapQuery: "BLUE SEAL デポアイランド店" },
+          { name: "Pokémon 塗鴉牆打卡點", tag: "景點", note: "隱藏在巷弄與牆面的寶可夢彩繪熱點", mapQuery: "美浜アメリカンビレッジ" },
+        ],
+      },
+      {
+        keys: ["Rycom", "來客夢"],
+        spots: [
+          { name: "Pokémon Center Okinawa", tag: "必買", note: "沖繩限定「風獅爺皮卡丘」必收", mapQuery: "ポケモンセンターオキナワ" },
+          { name: "Gachagacha no mori（扭蛋森林）", tag: "購物", note: "超大型扭蛋專賣區，日幣零錢小心失守", mapQuery: "ガシャポンのデパート イオンモール沖縄ライカム" },
+          { name: "Donguri Republic（橡子共和國）", tag: "購物", note: "吉卜力宮崎駿官方周邊專賣店", mapQuery: "どんぐり共和国 イオンモール沖縄ライカム" },
+          { name: "KOJIMA×Bic Camera", tag: "購物", note: "免稅家電、吹風機、Switch 與生活電器", mapQuery: "コジマ×ビックカメラ イオンモール沖縄ライカム" },
+          { name: "mont-bell ＆ Workman Colors", tag: "購物", note: "平價與專業戶外防風機能外套這裡補齊", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "3COINS+plus ＆ DAISO", tag: "購物", note: "百元好物與日系平價雜貨天堂", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "UNIQLO / GU / H&M", tag: "購物", note: "大型旗艦門市款式齊全", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "ABC-MART ＆ OWNDAYS", tag: "購物", note: "鞋款與 20 分鐘快速配眼鏡", mapQuery: "イオンモール沖縄ライカム" },
+        ],
+      },
+      {
+        keys: ["美麗海水族館", "美ら海"],
+        spots: [
+          { name: "08:30 準時入場", tag: "場次/預約", note: "FunPass 掃碼兌換，早鳥人最少好拍大水槽", mapQuery: "沖縄美ら海水族館" },
+          { name: "09:00 黑潮探險開放", tag: "場次/預約", note: "搭電梯上黑潮之海水槽正上方俯瞰鯨鯊", mapQuery: "沖縄美ら海水族館" },
+          { name: "09:30 鬼蝠魟餵食秀", tag: "場次/預約", note: "黑潮之海大水槽免費觀賞", mapQuery: "沖縄美ら海水族館" },
+          { name: "10:30 海豚劇場秀（OKICHAN）", tag: "場次/預約", note: "戶外免費觀賞，海景配跳躍超療癒", mapQuery: "オキちゃん劇場 沖縄" },
+          { name: "11:00 海龜餵食體驗", tag: "場次/預約", note: "海龜館戶外區近距離餵食（視現場場次）", mapQuery: "ウミガメ館 沖縄" },
+        ],
+      },
+      {
+        keys: ["瀨長島", "瀬長島"],
+        spots: [
+          { name: "幸福鬆餅（幸せのパンケーキ）", tag: "美食", note: "現煎雲朵般舒芙蕾鬆餅配無敵海景", mapQuery: "幸せのパンケーキ ウミカジテラス 沖縄" },
+          { name: "Umikaji Terrace 純白階梯看飛機", tag: "景點", note: "超近距離拍攝那霸機場飛機降落與起飛", mapQuery: "瀬長島ウミカジテラス" },
+          { name: "西海岸落日夕陽平台", tag: "景點", note: "12 月日落約 17:40，還車前最後金色海景", mapQuery: "瀬長島 西海岸" },
+        ],
+      },
+    ];
+
+    const openSubSpotCardIds = new Set();
+
+    function makeSubSpotId() {
+      return `sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function findPresetSubSpots(item) {
+      const hay = `${item?.title || ""}`.toLowerCase();
+      const matched = PRESET_SUBSPOTS.find((p) => p.keys.some((k) => hay.includes(k.toLowerCase())));
+      if (!matched) return null;
+      return matched.spots.map((s, idx) => ({ ...s, id: `preset_${idx}`, done: false }));
+    }
+
+    function getEffectiveSubSpots(item) {
+      if (Array.isArray(item?.subSpots)) {
+        return { spots: item.subSpots, isPresetPreview: false };
+      }
+      const preset = findPresetSubSpots(item);
+      if (preset) return { spots: preset, isPresetPreview: true };
+      return { spots: [], isPresetPreview: false };
     }
 
     // 沖繩自由行全攻略終極資料庫（完整收錄 Excel 95 筆：餐廳47 + 甜點17 + 購物15 + 景點16）
@@ -2567,6 +2742,56 @@
           `
           : "";
 
+        const { spots: subSpots } = getEffectiveSubSpots(item);
+        const doneCount = subSpots.filter((s) => s.done).length;
+        const isAllDone = subSpots.length > 0 && doneCount === subSpots.length;
+        const subSpotsHtml = subSpots.length > 0
+          ? `
+            <details class="subspots-details group mt-2 rounded-2xl bg-amber-50/70 border border-amber-200/80 px-3 py-2" data-item-id="${escapeHtml(item.id)}" ${openSubSpotCardIds.has(item.id) ? "open" : ""}>
+              <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none text-[11px] font-extrabold text-amber-900">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span>📍 必逛小店／子景點</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${isAllDone ? "bg-emerald-100 text-emerald-700" : "bg-amber-200/80 text-amber-900"}">
+                    ${doneCount}/${subSpots.length}
+                  </span>
+                </div>
+                <span class="text-amber-600 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-amber-200/70 space-y-1.5">
+                ${subSpots.map((sub) => {
+                  const tagCls = SUBSPOT_TAG_STYLES[sub.tag] || SUBSPOT_TAG_STYLES["景點"];
+                  const subMapQuery = sub.mapQuery?.trim() ? sub.mapQuery : `${sub.name} 沖縄`;
+                  return `
+                    <div class="flex items-start gap-2 p-2 rounded-xl bg-white/90 border border-amber-100">
+                      <button type="button" data-parent-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" aria-label="切換小店完成狀態" class="btn-toggle-subspot mt-0.5 shrink-0 w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-extrabold transition ${sub.done ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white border-slate-300 text-transparent hover:border-amber-400"}">
+                        ✓
+                      </button>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-bold leading-snug ${sub.done ? "line-through text-slate-400" : "text-slate-800"}">${escapeHtml(sub.name)}</span>
+                          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${tagCls}">${escapeHtml(sub.tag || "景點")}</span>
+                        </div>
+                        ${sub.note ? `<p class="text-[11px] text-slate-500 mt-0.5 leading-snug whitespace-pre-line">${escapeHtml(sub.note)}</p>` : ""}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <a href="${buildMapsUrl(subMapQuery)}" target="_blank" rel="noopener noreferrer" title="在 Google Maps 開啟" class="w-7 h-7 rounded-lg bg-ocean-50 hover:bg-ocean-100 text-ocean-700 flex items-center justify-center text-xs transition">
+                          🗺️
+                        </a>
+                        <button type="button" data-parent-id="${escapeHtml(item.id)}" data-sub-id="${escapeHtml(sub.id)}" title="編輯小店" class="btn-edit-subspot w-7 h-7 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 flex items-center justify-center text-xs transition">
+                          ✏️
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+                <button type="button" data-parent-id="${escapeHtml(item.id)}" class="btn-add-subspot w-full py-1.5 rounded-xl border border-dashed border-amber-300 bg-white/70 hover:bg-amber-100/70 text-[11px] font-bold text-amber-800 transition">
+                  ➕ 新增小店／子景點到此行程
+                </button>
+              </div>
+            </details>
+          `
+          : "";
+
         return `
           <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-100 space-y-2.5 transition">
             <div class="flex items-start justify-between gap-2">
@@ -2587,14 +2812,21 @@
               <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(item.title)}</h3>
               ${item.notes ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(item.notes)}</p>` : ""}
               ${guideHtml}
+              ${subSpotsHtml}
             </div>
 
             <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-100">
-              <a href="${buildMapsUrl(mapSearch)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 text-xs font-bold transition">
-                <span>🗺️</span>
-                <span>開啟 Google Maps</span>
-              </a>
-              ${item.updatedBy ? `<span class="text-[10px] text-slate-400 truncate max-w-[120px]">編輯：${escapeHtml(item.updatedBy)}</span>` : ""}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <a href="${buildMapsUrl(mapSearch)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ocean-50 hover:bg-ocean-100 text-ocean-700 text-xs font-bold transition">
+                  <span>🗺️</span>
+                  <span>開啟 Google Maps</span>
+                </a>
+                <button type="button" data-parent-id="${escapeHtml(item.id)}" class="btn-add-subspot inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 text-xs font-bold transition">
+                  <span>📍</span>
+                  <span>+ 小店</span>
+                </button>
+              </div>
+              ${item.updatedBy ? `<span class="text-[10px] text-slate-400 truncate max-w-[100px]">編輯：${escapeHtml(item.updatedBy)}</span>` : ""}
             </div>
           </div>
         `;
@@ -2603,15 +2835,187 @@
       listEl.querySelectorAll(".btn-edit-itinerary").forEach((btn) => {
         btn.addEventListener("click", () => openItineraryModal(btn.dataset.editId));
       });
+      listEl.querySelectorAll(".subspots-details").forEach((el) => {
+        el.addEventListener("toggle", () => {
+          if (el.open) openSubSpotCardIds.add(el.dataset.itemId);
+          else openSubSpotCardIds.delete(el.dataset.itemId);
+        });
+      });
+      listEl.querySelectorAll(".btn-toggle-subspot").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSubSpotDone(btn.dataset.parentId, btn.dataset.subId));
+      });
+      listEl.querySelectorAll(".btn-add-subspot").forEach((btn) => {
+        btn.addEventListener("click", () => openSubSpotModal(btn.dataset.parentId, null));
+      });
+      listEl.querySelectorAll(".btn-edit-subspot").forEach((btn) => {
+        btn.addEventListener("click", () => openSubSpotModal(btn.dataset.parentId, btn.dataset.subId));
+      });
     }
+
+    function getCurrentAuthorName() {
+      return currentUser?.displayName || currentUser?.email?.split("@")[0] || "旅伴";
+    }
+
+    async function toggleSubSpotDone(parentId, subId) {
+      const parent = itineraryItems.find((it) => it.id === parentId);
+      if (!parent) return;
+      const { spots } = getEffectiveSubSpots(parent);
+      const nextSpots = spots.map((s) => (s.id === subId ? { ...s, done: !s.done } : { ...s }));
+      openSubSpotCardIds.add(parentId);
+      try {
+        await updateDoc(doc(db, "trips", "main", "itinerary", parentId), {
+          subSpots: nextSpots,
+          updatedBy: getCurrentAuthorName(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error(err);
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("同步狀態失敗：" + err.message, true);
+      }
+    }
+
+    function openSubSpotModal(parentId, subId = null) {
+      const parent = itineraryItems.find((it) => it.id === parentId);
+      if (!parent) return;
+      const form = document.getElementById("form-subspot");
+      form.reset();
+
+      document.getElementById("subspot-parent-id").value = parentId;
+      document.getElementById("subspot-parent-label").textContent = `歸屬大景點：Day ${parent.day}｜${parent.time || "--:--"} ${parent.title}`;
+      const delBtn = document.getElementById("btn-delete-subspot-modal");
+
+      if (subId) {
+        const { spots } = getEffectiveSubSpots(parent);
+        const target = spots.find((s) => s.id === subId);
+        if (!target) return;
+        document.getElementById("modal-subspot-title").textContent = "編輯小店／子景點";
+        document.getElementById("subspot-id").value = target.id;
+        document.getElementById("subspot-name").value = target.name || "";
+        document.getElementById("subspot-tag").value = SUBSPOT_TAG_STYLES[target.tag] ? target.tag : "景點";
+        document.getElementById("subspot-map-query").value = target.mapQuery || "";
+        document.getElementById("subspot-note").value = target.note || "";
+        delBtn.classList.remove("hidden");
+      } else {
+        document.getElementById("modal-subspot-title").textContent = "新增小店／子景點";
+        document.getElementById("subspot-id").value = "";
+        document.getElementById("subspot-tag").value = parent.category === "購物" ? "購物" : parent.category === "美食" ? "美食" : "景點";
+        delBtn.classList.add("hidden");
+      }
+      openModal("modal-subspot");
+    }
+
+    document.getElementById("form-subspot").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const parentId = document.getElementById("subspot-parent-id").value;
+      const subId = document.getElementById("subspot-id").value;
+      const parent = itineraryItems.find((it) => it.id === parentId);
+      if (!parent) return;
+
+      const entry = {
+        id: subId || makeSubSpotId(),
+        name: document.getElementById("subspot-name").value.trim(),
+        tag: document.getElementById("subspot-tag").value,
+        mapQuery: document.getElementById("subspot-map-query").value.trim(),
+        note: document.getElementById("subspot-note").value.trim(),
+      };
+      if (!entry.name) return;
+
+      const { spots } = getEffectiveSubSpots(parent);
+      const nextSpots = subId
+        ? spots.map((s) => (s.id === subId ? { ...s, ...entry } : { ...s }))
+        : [...spots.map((s) => ({ ...s })), { ...entry, done: false }];
+
+      openSubSpotCardIds.add(parentId);
+      try {
+        await updateDoc(doc(db, "trips", "main", "itinerary", parentId), {
+          subSpots: nextSpots,
+          updatedBy: getCurrentAuthorName(),
+          updatedAt: serverTimestamp(),
+        });
+        window.closeModal("modal-subspot");
+        showToast(subId ? "已更新小店並即時同步！" : "已新增小店並即時同步！");
+      } catch (err) {
+        console.error(err);
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("儲存小店失敗：" + err.message, true);
+      }
+    });
+
+    document.getElementById("btn-delete-subspot-modal").addEventListener("click", async () => {
+      const parentId = document.getElementById("subspot-parent-id").value;
+      const subId = document.getElementById("subspot-id").value;
+      const parent = itineraryItems.find((it) => it.id === parentId);
+      if (!parent || !subId) return;
+      if (!confirm("確定要從此大景點移除這家小店／子景點嗎？")) return;
+
+      const { spots } = getEffectiveSubSpots(parent);
+      const nextSpots = spots.filter((s) => s.id !== subId).map((s) => ({ ...s }));
+      openSubSpotCardIds.add(parentId);
+      try {
+        await updateDoc(doc(db, "trips", "main", "itinerary", parentId), {
+          subSpots: nextSpots,
+          updatedBy: getCurrentAuthorName(),
+          updatedAt: serverTimestamp(),
+        });
+        window.closeModal("modal-subspot");
+        showToast("已移除小店");
+      } catch (err) {
+        console.error(err);
+        if (err.code === "permission-denied") triggerPermissionDenied();
+        else showToast("移除失敗：" + err.message, true);
+      }
+    });
+
+    function populateItinParentSelect(day) {
+      const sel = document.getElementById("itin-parent-select");
+      const dayItems = itineraryItems.filter((it) => Number(it.day) === Number(day));
+      if (dayItems.length === 0) {
+        sel.innerHTML = `<option value="">（這天尚未有行程，請切換上方日期或改選「獨立成為新行程」）</option>`;
+        return;
+      }
+      sel.innerHTML = dayItems.map((it) => `
+        <option value="${escapeHtml(it.id)}">${escapeHtml(it.time || "--:--")}｜${escapeHtml(it.title)}</option>
+      `).join("");
+    }
+
+    function setItinAddMode(mode) {
+      const safeMode = mode === "subspot" ? "subspot" : "standalone";
+      document.getElementById("itin-add-mode").value = safeMode;
+      const isSub = safeMode === "subspot";
+      document.getElementById("itin-parent-wrap").classList.toggle("hidden", !isSub);
+      document.getElementById("itin-time-wrap").classList.toggle("hidden", isSub);
+      document.getElementById("itin-time").required = !isSub;
+      document.getElementById("btn-submit-itinerary-modal").textContent = isSub ? "收進大景點小店清單" : "儲存並即時同步";
+
+      document.querySelectorAll(".itin-mode-btn").forEach((btn) => {
+        const active = btn.dataset.itinMode === safeMode;
+        btn.className = `itin-mode-btn py-2 rounded-xl text-xs transition ${
+          active
+            ? "font-extrabold bg-ocean-600 text-white shadow-sm"
+            : "font-bold text-slate-600"
+        }`;
+      });
+    }
+
+    document.querySelectorAll(".itin-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setItinAddMode(btn.dataset.itinMode));
+    });
+
+    document.getElementById("itin-day").addEventListener("change", (e) => {
+      populateItinParentSelect(e.target.value);
+    });
 
     function openItineraryModal(editId = null, prefill = null) {
       const form = document.getElementById("form-itinerary");
       form.reset();
       const delBtn = document.getElementById("btn-delete-itinerary-modal");
+      const modeSwitchWrap = document.getElementById("itin-mode-switch-wrap");
 
       if (editId) {
         addedFromBackupFlow = false;
+        modeSwitchWrap.classList.add("hidden");
+        setItinAddMode("standalone");
         const target = itineraryItems.find((it) => it.id === editId);
         if (!target) return;
         document.getElementById("modal-itinerary-title").textContent = "編輯行程";
@@ -2634,8 +3038,13 @@
         document.getElementById("itin-map-query").value = prefill.mapQuery || "";
         document.getElementById("itin-notes").value = prefill.notes || "";
         delBtn.classList.add("hidden");
+        modeSwitchWrap.classList.toggle("hidden", itineraryItems.length === 0);
+        setItinAddMode("standalone");
+        populateItinParentSelect(selectedDay);
       } else {
         addedFromBackupFlow = false;
+        modeSwitchWrap.classList.add("hidden");
+        setItinAddMode("standalone");
         document.getElementById("modal-itinerary-title").textContent = "新增行程";
         document.getElementById("itin-id").value = "";
         document.getElementById("itin-day").value = selectedDay;
@@ -2651,15 +3060,56 @@
     document.getElementById("form-itinerary").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("itin-id").value;
+      const addMode = document.getElementById("itin-add-mode").value;
       const day = Number(document.getElementById("itin-day").value);
+      const title = document.getElementById("itin-title").value.trim();
+      const category = document.getElementById("itin-category").value;
+      const mapQuery = document.getElementById("itin-map-query").value.trim();
+      const notes = document.getElementById("itin-notes").value.trim();
+
+      if (!id && addMode === "subspot") {
+        const parentId = document.getElementById("itin-parent-select").value;
+        const parent = itineraryItems.find((it) => it.id === parentId);
+        if (!parent) {
+          showToast("請先選擇該日的大景點（或切換日期）", true);
+          return;
+        }
+        const tag = SUBSPOT_TAG_STYLES[category] ? category : "景點";
+        const { spots } = getEffectiveSubSpots(parent);
+        const nextSpots = [
+          ...spots.map((s) => ({ ...s })),
+          { id: makeSubSpotId(), name: title, tag, note: notes, mapQuery, done: false },
+        ];
+        openSubSpotCardIds.add(parentId);
+        try {
+          await updateDoc(doc(db, "trips", "main", "itinerary", parentId), {
+            subSpots: nextSpots,
+            updatedBy: getCurrentAuthorName(),
+            updatedAt: serverTimestamp(),
+          });
+          selectedDay = Number(parent.day) || day;
+          renderDayTabs();
+          renderItinerary();
+          window.closeModal("modal-itinerary");
+          addedFromBackupFlow = false;
+          switchTab("itinerary");
+          showToast(`✨ 已收進「${parent.title}」的小店清單！`);
+        } catch (err) {
+          console.error(err);
+          if (err.code === "permission-denied") triggerPermissionDenied();
+          else showToast("儲存失敗：" + err.message, true);
+        }
+        return;
+      }
+
       const payload = {
         day,
         time: document.getElementById("itin-time").value,
-        title: document.getElementById("itin-title").value.trim(),
-        category: document.getElementById("itin-category").value,
-        mapQuery: document.getElementById("itin-map-query").value.trim(),
-        notes: document.getElementById("itin-notes").value.trim(),
-        updatedBy: currentUser?.displayName || currentUser?.email?.split("@")[0] || "旅伴",
+        title,
+        category,
+        mapQuery,
+        notes,
+        updatedBy: getCurrentAuthorName(),
         updatedAt: serverTimestamp(),
       };
 
@@ -2711,16 +3161,19 @@
       try {
         const batch = writeBatch(db);
         const colRef = collection(db, "trips", "main", "itinerary");
-        const author = currentUser?.displayName || currentUser?.email?.split("@")[0] || "主辦人";
+        const author = getCurrentAuthorName();
         DEFAULT_ITINERARY.forEach((item, idx) => {
           const newDocRef = doc(colRef);
-          batch.set(newDocRef, {
+          const presetSubSpots = findPresetSubSpots(item);
+          const docData = {
             ...item,
             order: idx,
             updatedBy: author,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
-          });
+          };
+          if (presetSubSpots) docData.subSpots = presetSubSpots;
+          batch.set(newDocRef, docData);
         });
         await batch.commit();
         showToast(`✨ 成功匯入 ${DEFAULT_ITINERARY.length} 筆 OKI '26 預設行程！`);
