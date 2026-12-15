@@ -746,17 +746,22 @@
 
       <!-- ==================== TAB 2: 每日行程與即時編輯 (Itinerary) ==================== -->
       <section id="tab-itinerary" class="tab-panel hidden space-y-3.5 animate-fade-in">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">每日行程</h2>
             <p class="text-xs text-slate-500">雲端即時同步・所有旅伴可共同編輯</p>
           </div>
-          <button id="btn-add-itinerary" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-ocean-600/20 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-            </svg>
-            <span>新增行程</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-export-itinerary" type="button" class="px-3 py-2 rounded-2xl bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 text-xs font-bold shadow-sm transition">
+              📋 複製行程
+            </button>
+            <button id="btn-add-itinerary" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-ocean-600/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>新增行程</span>
+            </button>
+          </div>
         </div>
 
         <!-- Day 1 ~ Day 9 橫向切換標籤 -->
@@ -1377,12 +1382,12 @@
     const DAY_META = [
       { day: 1, date: "12/15 (二)", short: "12/15", emoji: "🌙", theme: "微醺降落・那霸之夜", subtitle: "抵達沖繩・單軌進城・爐端燒宵夜" },
       { day: 2, date: "12/16 (三)", short: "12/16", emoji: "🌺", theme: "那霸經典・海鮮與歌舞夜", subtitle: "波上宮・泊港漁市場・國際通・Churasun 6" },
-      { day: 3, date: "12/17 (四)", short: "12/17", emoji: "🏯", theme: "琉球王國・首里古都夜色", subtitle: "達摩寺・首里城・奧武山公園・首里夜景" },
-      { day: 4, date: "12/18 (五)", short: "12/18", emoji: "🚗", theme: "公路啟程・文青手作與燈籠祭", subtitle: "取車自駕・浦添・港川外人住宅・村咲村燈籠節" },
+      { day: 3, date: "12/17 (四)", short: "12/17", emoji: "🏯", theme: "琉球王國・首里古都夜色", subtitle: "87餐車・達摩寺・首里城・一心壽喜燒・首里夜景" },
+      { day: 4, date: "12/18 (五)", short: "12/18", emoji: "🚗", theme: "公路啟程・文青手作與燈籠祭", subtitle: "A&W・hoppepan・港川・BANTA 海濱夜燈・村咲村" },
       { day: 5, date: "12/19 (六)", short: "12/19", emoji: "🦈", theme: "深藍震撼・鯨鯊共游＆聖誕煙火", subtitle: "鯨鯊共游・殘波岬・RIPPLE 和牛晚餐・20:00 煙火" },
       { day: 6, date: "12/20 (日)", short: "12/20", emoji: "🛍️", theme: "中部巡禮・爆買商城＆南國星光", subtitle: "普天滿宮・中城城跡・Aeon Rycom・東南植物樂園燈節" },
       { day: 7, date: "12/21 (一)", short: "12/21", emoji: "🌊", theme: "北部絕景・美麗海與古宇利藍", subtitle: "美麗海水族館・備瀨福木林道・古宇利島・名護美食" },
-      { day: 8, date: "12/22 (二)", short: "12/22", emoji: "🌅", theme: "跨海追夕陽・壽喜燒收尾", subtitle: "龍蝦堡・海中道路・勝連城・泡瀨漁港・瀨長島還車" },
+      { day: 8, date: "12/22 (二)", short: "12/22", emoji: "🌅", theme: "跨海追夕陽・那霸最後採買", subtitle: "龍蝦堡・海中道路・泡瀨漁港・瀨長島還車・最後採買" },
       { day: 9, date: "12/23 (三)", short: "12/23", emoji: "🥧", theme: "滿載而歸・機場人生蘋果派", subtitle: "那霸機場・沖縄ミレメーレ蘋果派・返程回台" },
     ];
 
@@ -1450,21 +1455,26 @@
       { day: 2, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第二晚。" },
 
       // DAY 3
+      { day: 3, time: "07:00", title: "早餐：87 DRIVE IN（早餐餐車）", category: "美食", mapQuery: "87 DRIVE IN 沖縄", notes: "那霸市牧志（國際通周邊）人氣餐車早餐，推阿古豬軟法三明治與黑糖拿鐵（07:00 開賣易完售，公休看 IG）。建議 07:00 開門即外帶，再搭計程車上首里達摩寺！" },
       { day: 3, time: "07:50", title: "西來院達摩寺", category: "景點", mapQuery: "西来院 達磨寺 那覇", notes: "FunPass 金口包兌換，建議 08:00 前抵達！" },
-      { day: 3, time: "09:30", title: "首里城跡", category: "景點", mapQuery: "首里城公園", notes: "大火修復後重新開放（參訪本殿需預約）。收集「御城印 I」、可以抽龍娃娃！" },
-      { day: 3, time: "12:00", title: "午餐：首里茶房 美里うどぅん", category: "美食", mapQuery: "首里茶房 美里うどぅん", notes: "首里城周邊古民家沖繩麵與茶房。" },
-      { day: 3, time: "14:30", title: "奧武山公園 ＋ 沖宮", category: "景點", mapQuery: "沖宮 奥武山公園", notes: "琉球八社之一，公園散步參拜。" },
-      { day: 3, time: "18:00", title: "雨乞嶽／龍潭「首里 結いの灯」", category: "景點", mapQuery: "首里城 龍潭 沖縄", notes: "傍晚與夜景浪漫散步。" },
+      { day: 3, time: "09:00", title: "首里城跡", category: "景點", mapQuery: "首里城公園", notes: "大火修復後重新開放（參訪本殿需預約）。收集「御城印 I」、可以抽龍娃娃！" },
+      { day: 3, time: "11:00", title: "午餐：首里茶房 美里うどぅん", category: "美食", mapQuery: "首里茶房 美里うどぅん", notes: "11:00 開門第一批免排隊！首里城周邊古民家沖繩麵與茶房。" },
+      { day: 3, time: "13:00", title: "奧武山公園 ＋ 沖宮", category: "景點", mapQuery: "沖宮 奥武山公園", notes: "琉球八社之一，公園散步參拜消化午餐；逛完搭單軌 2 站（約 4 分鐘）即達県庁前駅！" },
+      { day: 3, time: "16:00", title: "早晚餐：お肉の一心 壽喜燒（12/17 16:00）", category: "美食", mapQuery: "お肉の一心 沖縄県那覇市久茂地1-5-1", notes: "從 Day 8 改至 12/17 16:00！單軌県庁前駅步行 2–3 分，離峰時段悠閒享用豪華黑毛和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）。" },
+      { day: 3, time: "18:15", title: "雨乞嶽／龍潭「首里 結いの灯」", category: "景點", mapQuery: "首里城 龍潭 沖縄", notes: "吃完壽喜燒搭單軌回首里散步消化，傍晚點燈夜景超浪漫。" },
       { day: 3, time: "20:00", title: "柏青哥體驗 ＆ 屋台村宵夜加碼", category: "體驗", mapQuery: "国際通り屋台村", notes: "體驗日本柏青哥文化，宵夜續攤推薦：國際通屋台村、炉端焼き ちどり 那覇松山店【日本酒飲み放題】、鳥貴族、琉球海鮮 すし 浜焼 もんじゃ ほろろ。" },
       { day: 3, time: "22:30", title: "返回住宿：GuestHouse Matsuyama", category: "住宿", mapQuery: "ゲストハウス松山 沖縄県那覇市松山1-7-6", notes: "那霸第三晚，明早 09:00 取車。" },
 
       // DAY 4
-      { day: 4, time: "09:00", title: "TrustGo 取車（展開五日自駕）", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "地址：177-1 Yone, Tomigusuku（TWD 3,354，12/18 09:00 取車）。P.S. 行李可先寄放旅館，取車後返回領取。" },
-      { day: 4, time: "10:30", title: "浦添城跡 ＆ 浦添ようどれ", category: "景點", mapQuery: "浦添城跡 浦添ようどれ", notes: "收集浦添御城印、參訪浦添ようどれ。" },
-      { day: 4, time: "12:00", title: "港川外人住宅（香水・可麗露・舒芙蕾）", category: "美食", mapQuery: "港川ステイツサイドタウン", notes: "① 個人香水製作 The Flavor Design（可預約）\n② 必買人氣可麗露\n③ Cocoroar CAFE 舒芙蕾" },
-      { day: 4, time: "14:30", title: "PARCO CITY 午餐＆逛街", category: "購物", mapQuery: "サンエー浦添西海岸 PARCO CITY", notes: "海景大型購物中心，用餐與補貨。" },
-      { day: 4, time: "18:00", title: "體驗王國村咲村（琉球燈籠節）", category: "景點", mapQuery: "体験王国むら咲むら", notes: "需門票。可體驗琉服，欣賞冬季限定超美「琉球燈籠節」！晚餐可在園內或北谷解決。" },
-      { day: 4, time: "21:00", title: "入住：北谷日落露臺酒店", category: "住宿", mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223", notes: "ホテルサンセットテラス 連住兩晚（JPY 28,336）。" },
+      { day: 4, time: "09:00", title: "TrustGo 取車（展開五日自駕）", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "地址：177-1 Yone, Tomigusuku（TWD 3,354，12/18 09:00 取車）。P.S. 可直接搭計程車載行李去取車省下回市區時間，或先寄放旅館取車後領取。" },
+      { day: 4, time: "10:00", title: "早餐：A&W 美式漢堡（牧港店 Drive-In）", category: "美食", mapQuery: "A&W 牧港店 沖縄県浦添市牧港4-9-1", notes: "06:00–02:00 營業！全沖繩最具代表性的復古 Drive-In 車邊點餐店（必點麥根沙士 Root Beer、捲捲薯條、The A&W 漢堡），離港川外人住宅不到 5 分鐘！（※iias 豐崎店 10:00 才開，牧港店最順）" },
+      { day: 4, time: "10:45", title: "浦添城跡 ＆ 浦添ようどれ", category: "景點", mapQuery: "浦添城跡 浦添ようどれ", notes: "收集浦添御城印、參訪浦添ようどれ。" },
+      { day: 4, time: "11:30", title: "快閃外帶：hoppepan（ほっぺパン）", category: "美食", mapQuery: "hoppepan 沖縄県浦添市内間2-10-10", notes: "10:00–19:00（週四～日營業，附 16 個車位）。人氣手工麵包推明太子法包、炒麵麵包、紅豆奶油！人太多直接跳過；外帶麵包剛好可當隔天 Day 5 鯨鯊潛水前早餐！" },
+      { day: 4, time: "12:15", title: "港川外人住宅（香水・可麗露・舒芙蕾）", category: "美食", mapQuery: "港川ステイツサイドタウン", notes: "① 個人香水製作 The Flavor Design（可預約）\n② 必買人氣可麗露\n③ Cocoroar CAFE 舒芙蕾" },
+      { day: 4, time: "14:30", title: "PARCO CITY 午餐＆逛街", category: "購物", mapQuery: "サンエー浦添西海岸 PARCO CITY", notes: "海景大型購物中心，用餐與補貨（2F THE NORTH FACE+ 與 Sports Depo 有 On 跑鞋）。週五傍晚 58 號國道易塞車，建議 16:45–17:00 出發往讀谷 BANTA CAFE！" },
+      { day: 4, time: "18:00", title: "BANTA CAFE by Hoshino Resorts（Illumi BANTA 海濱夜燈）", category: "美食", mapQuery: "BANTA CAFE by Hoshino Resorts 沖縄県中頭郡読谷村儀間560", notes: "2026/12/12 起海濱夜燈點燈（18:00–21:30，消費即免費入場）！推薦夜間限定「夜晚野餐套餐」（2 人 JPY 5,000，數量限定不預約，附借美ら玉燈籠、野餐墊與毛毯），或於相鄰的 OLU GRILL（17:00–21:00）享用燒烤晚餐。" },
+      { day: 4, time: "19:30", title: "體驗王國村咲村（琉球燈籠節）", category: "景點", mapQuery: "体験王国むら咲むら", notes: "距離 BANTA CAFE 車程僅 5–10 分鐘！營業至 22:00（最終入場 21:30），可體驗琉服、欣賞冬季限定超美「琉球燈籠節」！" },
+      { day: 4, time: "21:00", title: "入住：北谷日落露臺酒店", category: "住宿", mapQuery: "ホテルサンセットテラス 沖縄県中頭郡北谷町宮城3-223", notes: "ホテルサンセットテラス 連住兩晚（JPY 28,336）。預計約 21:25 抵達，記得事先確認飯店最晚 Check-in／自助入住規定。" },
 
       // DAY 5
       { day: 5, time: "08:30", title: "鯨鯊共游體驗潛水（已預約 Top Marine）", category: "體驗", mapQuery: "トップマリン残波 沖縄県中頭郡読谷村字都屋33", notes: "已完成預約（TWD 6,686）！08:30 至 Top Marine 殘波店（都屋漁港漁協內 B1，免費停車）集合。\n導航建議輸入地址「沖縄県中頭郡読谷村字都屋33」或 Map Code：33 792 273（勿用電話導航）。記得帶泳衣、毛巾、防風外套與暈船藥。" },
@@ -1498,9 +1508,9 @@
       { day: 8, time: "12:00", title: "海中道路 ＆ あやはし館（海之驛站）", category: "景點", mapQuery: "海の駅 あやはし館", notes: "兜風跨海公路，中途停靠海之驛站拍照。" },
       { day: 8, time: "13:15", title: "勝連城跡（視狀況前往）", category: "景點", mapQuery: "勝連城跡", notes: "世界遺產城跡，收集「御城印 V」完成大滿貫！" },
       { day: 8, time: "14:30", title: "泡瀨漁港（泡瀨之星 焗烤龍蝦）", category: "美食", mapQuery: "泡瀬漁港 パヤオ直売店", notes: "簡單走走，品嚐「泡瀨之星」招牌焗烤龍蝦。" },
-      { day: 8, time: "16:30", title: "瀨長島夕陽、飛機起降＆幸福鬆餅", category: "景點", mapQuery: "瀬長島ウミカジテラス", notes: "P.S. 視時間先將行李放至那霸飯店後，再前往瀨長島看夕陽、拍飛機起降、吃幸福鬆餅。" },
+      { day: 8, time: "16:30", title: "瀨長島夕陽、飛機起降＆幸福鬆餅", category: "景點", mapQuery: "瀬長島ウミカジテラス", notes: "行李直接放後車廂（勿先繞回那霸飯店避開塞車），看夕陽、拍飛機起降、吃幸福鬆餅＆逛 ICE TERRACE 冰窖酒吧；建議 18:15 離開加油準備還車最順！" },
       { day: 8, time: "19:00", title: "TrustGo 還車", category: "交通", mapQuery: "177-1 Yone, Tomigusuku, Okinawa", notes: "19:00 前加滿油歸還車輛（177-1 Yone, Tomigusuku）。" },
-      { day: 8, time: "20:00", title: "晚餐：お肉の一心 壽喜燒 ＋ 最後採買", category: "美食", mapQuery: "お肉の一心 那覇", notes: "沖繩最後一晚豪華壽喜燒大餐，飯後藥妝/伴手禮最後採買！" },
+      { day: 8, time: "20:00", title: "晚餐：那霸自由晚餐 ＆ 最後採買", category: "美食", mapQuery: "那覇 国際通り", notes: "一心壽喜燒已改至 Day 3！還車後零訂位壓力，先回飯店放行李再去國際通／那霸市區悠閒吃晚餐（推薦暖暮／通堂拉麵、傑克牛排、居酒屋），接著唐吉訶德 24H 最後爆買採買！" },
       { day: 8, time: "22:00", title: "入住：每週海港景大廈飯店（本館）", category: "住宿", mapQuery: "沖縄ウィークリーハーバービューマンション 本館", notes: "那霸最後一晚（USD 36.59），明早 07:00 前抵機場。" },
 
       // DAY 9
@@ -1608,12 +1618,16 @@
       { keys: ["勝連城跡"], intro: "琉球名將阿麻和利曾居守的世界遺產名城，建於高聳山丘上擁有極佳戰略視野。", highlights: ["收集「御城印 V」，5 座世界遺產御城印橫向拼起來可合成一幅完整風景畫！", "登頂俯瞰海中道路與中城灣壯麗全景"] },
       { keys: ["泡瀨漁港", "泡瀬"], intro: "沖繩東海岸在地漁港直賣所，以平價海膽焗烤龍蝦定食聞名觀光圈與在地人之間。", highlights: ["「泡瀨之星」招牌海膽醬焗烤半尾／全尾龍蝦", "漁港旁還有生魚片與沖繩天婦羅可買"] },
       { keys: ["瀨長島", "瀬長島"], intro: "距離那霸機場僅 10 分鐘車程的白屋海景山坡聚落「Umikaji Terrace」，有小希臘之稱。", highlights: ["超近距離看飛機起降搭配金色大海夕陽", "必吃鬆軟入口即化的「幸福鬆餅」"] },
-      { keys: ["お肉の一心"], intro: "那霸市久茂地 1-5-1 的高評價黑毛和牛壽喜燒／涮涮鍋專門店。", highlights: ["最後一晚豪華和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）", "油花細緻的壽喜燒沾生蛋液入口超幸福"] },
+      { keys: ["お肉の一心"], intro: "那霸市久茂地 1-5-1 的高評價黑毛和牛壽喜燒／涮涮鍋專門店（單軌県庁前駅步行 2–3 分）。", highlights: ["12/17 16:00 豪華黑毛和牛壽喜燒套餐（附白飯、沖繩麵、甜點與外帶沙翁）", "油花細緻的壽喜燒沾生蛋液入口超幸福"] },
+      { keys: ["87 DRIVE IN"], intro: "那霸市牧志（國際通周邊）人氣美式風格早餐餐車，07:00 開賣經常提早完售（公休日請前一天確認 IG）。", highlights: ["招牌阿古豬軟法三明治與黑糖拿鐵超推", "若接續 07:50 西來院達摩寺，建議 07:00 一開賣就外帶並搭計程車上首里"] },
+      { keys: ["A&W"], intro: "只有沖繩才吃得到的經典美式速食「Ender」！最推浦添「牧港店」（06:00–02:00），擁有懷舊橘色大招牌與車邊點餐 Drive-In。", highlights: ["必點沖繩限定麥根沙士（Root Beer，內用可續杯）、捲捲薯條與 The A&W 漢堡", "離港川外人住宅車程不到 5 分鐘，順路超好拍"] },
+      { keys: ["hoppepan", "ほっぺパン"], intro: "浦添市內間（Pipeline 大道旁）在地超高人氣麵包店，每週僅營業四天（週四～日 10:00–19:00），附設 16 個免費車位。", highlights: ["必買明太子法包、炒麵麵包、紅豆奶油與奶油鹽可頌（現場可請店員回烤加熱）", "人太多可直接跳過；買到的麵包當隔天 Day 5 鯨鯊潛水前早餐剛剛好！"] },
+      { keys: ["BANTA CAFE", "Illumi BANTA"], intro: "星野集團旗下的讀谷村絕景海濱咖啡廳，2026/12/12 起舉辦冬季限定「Illumi BANTA 海濱夜燈」（18:00–21:30，消費即免費入場）。", highlights: ["限定「夜晚野餐套餐」（2 人 JPY 5,000，限量不預約）附借手提美ら玉燈籠、野餐墊與毛毯", "旁有 OLU GRILL（17:00–21:00）炭烤晚餐；逛完開車 5–10 分鐘即達村咲村燈籠節"] },
       { keys: ["ミレメーレ", "蘋果派"], intro: "來自鎌倉、世界冠軍主廚監製的「人生蘋果派」名店，設於那霸機場 2F 國際線區域「YUINICHI STREET」結日大街（07:00–20:30）！", highlights: ["千層酥皮＋卡士達＋焦糖蘋果塊，外酥內濃不膩口", "結日大街還有辻利抹茶、雪鹽冰與藥妝，記得別太早過安檢"] },
     ];
 
     function findSpotGuide(item) {
-      const hay = `${item?.title || ""} ${item?.mapQuery || ""}`.toLowerCase();
+      const hay = `${item?.title || ""}`.toLowerCase();
       return SPOT_GUIDES.find((g) => g.keys.some((k) => hay.includes(k.toLowerCase()))) || null;
     }
 
@@ -1653,34 +1667,50 @@
       {
         keys: ["PARCO CITY"],
         spots: [
-          { name: "THE NORTH FACE+ (2F)", tag: "購物", note: "有販售 On 瑞士跑鞋！戶外機能服飾齊全", mapQuery: "THE NORTH FACE+ サンエー浦添西海岸 PARCO CITY" },
-          { name: "Sports Depo Green Zone (2F)", tag: "購物", note: "全館最齊運動用品與 On 跑鞋試穿補貨點", mapQuery: "スポーツデポ PARCO CITY 沖縄" },
-          { name: "UNIQLO / GU / 無印良品", tag: "購物", note: "海景商場一次補齊日系日常服與生活雜貨", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
-          { name: "ABC-MART ＆ Murasaki Sports", tag: "購物", note: "波鞋與衝浪滑板潮牌選物", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
-          { name: "敘敘苑 燒肉（海景席）", tag: "美食", note: "邊看浦添無敵海景邊吃頂級和牛午間套餐", mapQuery: "叙々苑 PARCO CITY 沖縄" },
+          { name: "シーサーのおみやげやさん（吉伊卡哇沖繩常設店・3F）", tag: "必買", note: "必買：沖繩限定風獅爺造型吉伊卡哇／小八／烏薩奇玩偶、吊飾與御守", mapQuery: "シーサーのおみやげやさん サンエー浦添西海岸 PARCO CITY" },
+          { name: "THE NORTH FACE+ (2F)", tag: "購物", note: "必買：On 瑞士跑鞋、日版戶外機能防風外套與機能背包", mapQuery: "THE NORTH FACE+ サンエー浦添西海岸 PARCO CITY" },
+          { name: "Sports Depo Green Zone (2F)", tag: "購物", note: "必買：On 跑鞋、HOKA 慢跑鞋、運動潮流服飾與露營裝備（免稅）", mapQuery: "スポーツデポ PARCO CITY 沖縄" },
+          { name: "ABC-MART GRAND STAGE ＆ Murasaki Sports (2F)", tag: "購物", note: "必買：日本限定配色球鞋、衝浪滑板潮牌服飾", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "UNIQLO / GU (2F) ＆ 無印良品 (3F)", tag: "購物", note: "必買：日系發熱衣、輕羽絨、日本限定聯名款與質感生活雜貨", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "3COINS+plus (3F) ＆ HANDS 東急手創館 (1F)", tag: "必買", note: "必買：300 日圓高質感旅行收納／IP 聯名小物、日系文具與創意伴手禮", mapQuery: "ハンズ サンエー浦添西海岸 PARCO CITY" },
+          { name: "久世福商店 ＆ KALDI 咖樂迪 (1F)", tag: "必買", note: "必買：萬能高湯包、草莓牛奶果醬、紅豆奶油抹醬、限定咖啡豆與調味料", mapQuery: "久世福商店 PARCO CITY 沖縄" },
+          { name: "SAN-A 食品館超市 ＆ 松本清藥妝 (1F)", tag: "購物", note: "必買：沖繩限定泡麵零食、黑糖、Orion 啤酒與常備藥妝一次免稅補齊", mapQuery: "サンエー浦添西海岸 PARCO CITY" },
+          { name: "敘敘苑 燒肉（3F 海景席）", tag: "美食", note: "必點：高 CP 值和牛燒肉午間套餐＋經典胡麻沙拉（坐擁浦添無敵海景）", mapQuery: "叙々苑 PARCO CITY 沖縄" },
+          { name: "極味屋 Kiwamiya 漢堡排（2F 美食街）", tag: "美食", note: "必點：福岡排隊名店！九州黑毛和牛漢堡排自己小鐵板現煎超多汁", mapQuery: "極味や サンエー浦添西海岸 PARCO CITY" },
+          { name: "三浦三崎港 迴轉壽司（2F）", tag: "美食", note: "必點：橫濱三崎漁港直送新鮮黑鮪魚壽司拼盤", mapQuery: "まぐろ問屋 三浦三崎港 PARCO CITY 沖縄" },
         ],
       },
       {
         keys: ["美國村", "American Village"],
         spots: [
-          { name: "Depot Island 塗鴉與選物店", tag: "景點", note: "彩色美式建築群與復古二手潮流古著店", mapQuery: "デポアイランド 沖縄" },
-          { name: "ZHYVAGO COFFEE CLUB", tag: "美食", note: "海濱第一排人氣精品咖啡＆肉桂甜點", mapQuery: "ZHYVAGO COFFEE CLUB 沖縄" },
-          { name: "日落海灘（Sunset Beach）", tag: "景點", note: "12 月日落約 17:40，海濱漫步拍橘色晚霞", mapQuery: "北谷公園サンセットビーチ" },
-          { name: "Blue Seal 冰淇淋（美國村店）", tag: "美食", note: "沖繩必吃紅芋／鹽味金楚糕雙球甜筒", mapQuery: "BLUE SEAL デポアイランド店" },
-          { name: "Pokémon 塗鴉牆打卡點", tag: "景點", note: "隱藏在巷弄與牆面的寶可夢彩繪熱點", mapQuery: "美浜アメリカンビレッジ" },
+          { name: "SOHO 美式潮流選物店（American Depot B 棟）", tag: "購物", note: "必買：美式復古古著、軍風迷彩配件、刺繡徽章與進口美式雜貨（B1–2F 超好挖寶）", mapQuery: "SOHO アメリカンデポ 北谷" },
+          { name: "HABUBOX / RANCH 沖繩原創設計服飾", tag: "必買", note: "必買：沖繩在地設計師海島插畫 T 恤、紅型印花潮服與帆布托特包", mapQuery: "HABUBOX 北谷 デポアイランド" },
+          { name: "Christmas Land 全年聖誕專賣店", tag: "必買", note: "必買：手工精緻聖誕樹吊飾、音樂盒與聖誕擺飾（超呼應 12 月沖繩聖誕之旅！）", mapQuery: "Christmas Land 美浜アメリカンビレッジ" },
+          { name: "美濱硝子 ＆ 琉球手作飾品小店", tag: "必買", note: "必買：沖繩海洋星空風琉球玻璃杯、手作海玻璃飾品與日系髮簪", mapQuery: "美浜アメリカンビレッジ デポアイランド" },
+          { name: "おきなわ屋 美濱店（Depot A 棟 1F）", tag: "必買", note: "必買：沖繩限定餅乾、紅芋塔、黑糖、泡盛、風獅爺小物一次掃齊", mapQuery: "おきなわ屋 美浜店" },
+          { name: "AEON 北谷店 ＆ 大國藥妝（美國村旁）", tag: "購物", note: "必買：平價沖繩限定泡麵零食、海葡萄、常備藥妝（營業晚且可退稅）", mapQuery: "イオン北谷店" },
+          { name: "ZHYVAGO COFFEE CLUB（海濱第一排）", tag: "美食", note: "必點：美式西海岸風格精品拿鐵、手沖咖啡與肉桂甜點", mapQuery: "ZHYVAGO COFFEE CLUB 沖縄" },
+          { name: "Taco Rice Cafe Kijimuna（きじむなぁ）", tag: "美食", note: "必點：沖繩必吃「歐姆蛋塔可飯（Omu-Taco）」＋牽絲起司！", mapQuery: "タコライスカフェ きじむなぁ デポアイランド店" },
+          { name: "Benson's Hot Dog", tag: "美食", note: "必點：100% 純牛肉手工美式熱狗堡、起司辣肉醬熱狗", mapQuery: "Benson's 美浜アメリカンビレッジ" },
+          { name: "Blue Seal 冰淇淋（Depot Island Seaside 店）", tag: "美食", note: "必點：沖繩紅芋、鹽味金楚糕雙球甜筒（2F 海景席超好拍）", mapQuery: "BLUE SEAL デポアイランド店" },
+          { name: "日落海灘（Sunset Beach）＆ 寶可夢塗鴉牆", tag: "景點", note: "必拍：12 月約 17:40 橘色海濱夕陽、巷弄隱藏版寶可夢彩繪打卡牆", mapQuery: "北谷公園サンセットビーチ" },
         ],
       },
       {
         keys: ["Rycom", "來客夢"],
         spots: [
-          { name: "Pokémon Center Okinawa", tag: "必買", note: "沖繩限定「風獅爺皮卡丘」必收", mapQuery: "ポケモンセンターオキナワ" },
-          { name: "Gachagacha no mori（扭蛋森林）", tag: "購物", note: "超大型扭蛋專賣區，日幣零錢小心失守", mapQuery: "ガシャポンのデパート イオンモール沖縄ライカム" },
-          { name: "Donguri Republic（橡子共和國）", tag: "購物", note: "吉卜力宮崎駿官方周邊專賣店", mapQuery: "どんぐり共和国 イオンモール沖縄ライカム" },
-          { name: "KOJIMA×Bic Camera", tag: "購物", note: "免稅家電、吹風機、Switch 與生活電器", mapQuery: "コジマ×ビックカメラ イオンモール沖縄ライカム" },
-          { name: "mont-bell ＆ Workman Colors", tag: "購物", note: "平價與專業戶外防風機能外套這裡補齊", mapQuery: "イオンモール沖縄ライカム" },
-          { name: "3COINS+plus ＆ DAISO", tag: "購物", note: "百元好物與日系平價雜貨天堂", mapQuery: "イオンモール沖縄ライカム" },
-          { name: "UNIQLO / GU / H&M", tag: "購物", note: "大型旗艦門市款式齊全", mapQuery: "イオンモール沖縄ライカム" },
-          { name: "ABC-MART ＆ OWNDAYS", tag: "購物", note: "鞋款與 20 分鐘快速配眼鏡", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "1F 觀光詢問處（先領外國人優惠券）", tag: "必買", note: "必做：逛街前出示護照領外國旅客折價券！順拍 1F 百噸巨型熱帶魚水族箱", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "Pokémon Center Okinawa（1F）", tag: "必買", note: "必買：全沖繩唯一官方店！沖繩花襯衫皮卡丘、風獅爺與紅芋限定周邊", mapQuery: "ポケモンセンターオキナワ" },
+          { name: "KOJIMA×Bic Camera（3F 電器旗艦／1F 藥妝）", tag: "必買", note: "必買：Dyson、Panasonic／ReFa 美容吹風機、Switch、免稅家電（記得疊加優惠券）", mapQuery: "コジマ×ビックカメラ イオンモール沖縄ライカム" },
+          { name: "Workman Colors / #ワークマン女子（Rycom Village C 棟 1F）", tag: "必買", note: "全日本最大級複合旗艦店（含 Workman Kids，在外圍 Village C 棟 1F 非主館）！必買：高 CP 值防水防風外套、FieldCore 防水休閒鞋、耐久防潑水摺疊旅行包／後背包、平價機能保暖衣褲", mapQuery: "ワークマン女子 イオンモール沖縄ライカム店" },
+          { name: "mont-bell（主館 3F）", tag: "必買", note: "必買：日本買超划算的輕量羽絨衣、GORE-TEX 防風雨外套、防風保暖帽與輕量摺疊傘", mapQuery: "mont-bell イオンモール沖縄ライカム" },
+          { name: "MEGA SPORTS ＆ ABC-MART GRAND STAGE（3F）", tag: "購物", note: "必買：大型運動用品、獨家限定球鞋款、CROCS／SKECHERS", mapQuery: "ABC-MART GRAND STAGE イオンモール沖縄ライカム" },
+          { name: "Donguri Republic 橡子共和國（4F）＆ 扭蛋森林", tag: "必買", note: "必買：吉卜力宮崎駿官方周邊、三麗鷗／蠟筆小新周邊與百台主題扭蛋", mapQuery: "どんぐり共和国 イオンモール沖縄ライカム" },
+          { name: "3COINS+plus ＆ DAISO", tag: "購物", note: "必買：300 日圓質感旅行收納、聯名小物與百元日系雜貨", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "UNIQLO / GU / H&M（1F）＆ OWNDAYS", tag: "購物", note: "必買：大型旗艦店平價服飾、20 分鐘快速配日系潮流眼鏡", mapQuery: "イオンモール沖縄ライカム" },
+          { name: "AEON STYLE 大型超市 ＆ 久世福商店（2F）", tag: "必買", note: "必買：沖繩零食水果、久世福高湯與果醬、傍晚特價生魚片熟食（滿額可退稅）", mapQuery: "イオンスタイルライカム" },
+          { name: "JUMBO STEAK HAN'S", tag: "美食", note: "必點：沖繩人氣大份量美式牛排＆阿古豬漢堡排", mapQuery: "ジャンボステーキハンズ イオンモール沖縄ライカム" },
+          { name: "Egg Farm 鳥玉 ＆ Kijimuna 塔可飯", tag: "美食", note: "必點：產地直送滑嫩親子丼、生雞蛋拌飯、歐姆蛋塔可飯（3F/4F 美食街）", mapQuery: "卵ファーム 鳥玉 イオンモール沖縄ライカム" },
         ],
       },
       {
@@ -1697,6 +1727,7 @@
         keys: ["瀨長島", "瀬長島"],
         spots: [
           { name: "幸福鬆餅（幸せのパンケーキ）", tag: "美食", note: "現煎雲朵般舒芙蕾鬆餅配無敵海景", mapQuery: "幸せのパンケーキ ウミカジテラス 沖縄" },
+          { name: "ICE TERRACE（零下 10°C 冰窖酒吧）", tag: "體驗", note: "瀨長島全年 -10°C 冰雕冰窖酒吧（附防寒外套租借、冰杯調酒與水果雪花冰；11:00–17:00／18:00–20:30）", mapQuery: "ICE TERRACE 瀬長島ウミカジテラス" },
           { name: "Umikaji Terrace 純白階梯看飛機", tag: "景點", note: "超近距離拍攝那霸機場飛機降落與起飛", mapQuery: "瀬長島ウミカジテラス" },
           { name: "西海岸落日夕陽平台", tag: "景點", note: "12 月日落約 17:40，還車前最後金色海景", mapQuery: "瀬長島 西海岸" },
         ],
@@ -3056,6 +3087,57 @@
     }
 
     document.getElementById("btn-add-itinerary").addEventListener("click", () => openItineraryModal(null));
+
+    document.getElementById("btn-export-itinerary").addEventListener("click", async () => {
+      if (itineraryItems.length === 0) {
+        showToast("目前雲端行程是空的，請先匯入或新增行程", true);
+        return;
+      }
+      const lines = ["【OKI '26｜Island Christmas Escape 雲端最新行程】"];
+      DAY_META.forEach((meta) => {
+        const dayItems = itineraryItems
+          .filter((it) => Number(it.day) === meta.day)
+          .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+        lines.push(`\n=== DAY ${meta.day}｜${meta.date} ${meta.emoji} ${meta.theme} ===`);
+        if (dayItems.length === 0) {
+          lines.push("（尚無行程）");
+          return;
+        }
+        dayItems.forEach((item) => {
+          const cat = item.category || "景點";
+          lines.push(`- ${item.time || "--:--"} [${cat}] ${item.title}`);
+          if (item.notes) {
+            lines.push(`  備註：${item.notes.replace(/\n+/g, " / ")}`);
+          }
+          const { spots } = getEffectiveSubSpots(item);
+          if (spots.length > 0) {
+            spots.forEach((s) => {
+              lines.push(`    ${s.done ? "✅" : "☐"} [${s.tag || "景點"}] ${s.name}${s.note ? `（${s.note}）` : ""}`);
+            });
+          }
+        });
+      });
+
+      const exportText = lines.join("\n");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(exportText);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = exportText;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast("📋 已複製最新 9 天行程（含小店清單）！");
+      } catch (err) {
+        console.error("Export copy failed:", err);
+        showToast("複製失敗，請允許瀏覽器剪貼簿權限", true);
+      }
+    });
 
     document.getElementById("form-itinerary").addEventListener("submit", async (e) => {
       e.preventDefault();
